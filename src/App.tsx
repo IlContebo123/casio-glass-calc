@@ -1,20 +1,88 @@
-import React, { useEffect } from 'react';
-import { useCalculator } from './state/useCalculator';
+import React, { useEffect, useState } from 'react';
+import { GlassSkin, ThemeMode, useCalculator } from './state/useCalculator';
 import { MathDisplay } from './components/MathDisplay';
 import { Keypad } from './components/Keypad';
 import { HistoryDrawer } from './components/HistoryDrawer';
+import {
+  dismissPwaUpdateToast,
+  reloadWithUpdatedPwa,
+  usePwaUpdateReady,
+} from './lib/pwaUpdateStore';
+
+const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
+  aqua: { light: '#c9e2f2', dark: '#0c1826' },
+  frost: { light: '#dbe7f0', dark: '#0f1722' },
+  obsidian: { light: '#090d14', dark: '#090d14' },
+};
+
+const SKIN_LABELS: Record<GlassSkin, string> = {
+  aqua: 'Aqua',
+  frost: 'Frost',
+  obsidian: 'Obsidian',
+};
+
+const THEME_LABELS: Record<ThemeMode, string> = {
+  auto: 'Auto',
+  light: 'Light',
+  dark: 'Dark',
+};
 
 export const App: React.FC = () => {
   const calc = useCalculator();
+  const updateReady = usePwaUpdateReady();
+  const [wcoActive, setWcoActive] = useState<boolean>(() => {
+    if (typeof navigator === 'undefined') return false;
+    const nav = navigator as Navigator & { windowControlsOverlay?: { visible: boolean } };
+    return Boolean(nav.windowControlsOverlay?.visible);
+  });
 
   useEffect(() => {
-    document.documentElement.dataset.theme = calc.theme;
-  }, [calc.theme]);
+    document.documentElement.dataset.theme = calc.resolvedTheme;
+    document.documentElement.dataset.skin = calc.skin;
+
+    const metaColor = document.querySelector('meta[name="theme-color"]');
+    if (metaColor) {
+      metaColor.setAttribute('content', THEME_COLORS[calc.skin][calc.resolvedTheme]);
+    }
+  }, [calc.resolvedTheme, calc.skin]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return;
+    const nav = navigator as Navigator & {
+      windowControlsOverlay?: {
+        visible: boolean;
+        addEventListener?: (type: string, cb: () => void) => void;
+        removeEventListener?: (type: string, cb: () => void) => void;
+      };
+    };
+    const wco = nav.windowControlsOverlay;
+    if (!wco) return;
+    const sync = () => setWcoActive(Boolean(wco.visible));
+    sync();
+    wco.addEventListener?.('geometrychange', sync);
+    return () => wco.removeEventListener?.('geometrychange', sync);
+  }, []);
+
+  const keepFocus = (e: React.MouseEvent) => {
+    e.preventDefault();
+  };
 
   return (
-    <div className={`app-viewport theme-${calc.theme}`} data-theme={calc.theme}>
-      <main className={`calc-shell ${calc.compact ? 'is-compact' : ''}`}>
-        {/* Top Liquid Glass Utility Bar */}
+    <div
+      className={`app-viewport theme-${calc.resolvedTheme} skin-${calc.skin} ${wcoActive ? 'is-wco' : ''} ${calc.edgeToEdge ? 'is-edge-to-edge' : ''}`}
+      data-theme={calc.resolvedTheme}
+      data-skin={calc.skin}
+      data-wco={wcoActive ? 'true' : 'false'}
+    >
+      {/* Subtle luminous ambient light mesh behind translucent glass shell */}
+      <div className="ambient-mesh" aria-hidden="true">
+        <span className="mesh-orb orb-1" />
+        <span className="mesh-orb orb-2" />
+        <span className="mesh-orb orb-3" />
+      </div>
+
+      <main className={`calc-shell ${calc.compact ? 'is-compact' : ''} ${calc.edgeToEdge || wcoActive ? 'is-full-bleed' : ''}`}>
+        {/* Top Liquid Glass Utility Bar (also Window Controls Overlay title bar when installed) */}
         <header className="calc-header">
           <div className="brand-block">
             <h1 className="brand-title">fx-570ES PLUS</h1>
@@ -26,6 +94,7 @@ export const App: React.FC = () => {
               type="button"
               className={`top-pill hint-toggle ${calc.showHints ? 'active' : ''}`}
               aria-pressed={calc.showHints}
+              onMouseDown={keepFocus}
               onClick={calc.toggleHints}
               title="Toggle key subtitle hints (?)"
             >
@@ -34,6 +103,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               className={`top-pill ${calc.historyOpen ? 'active' : ''}`}
+              onMouseDown={keepFocus}
               onClick={() => calc.setHistoryOpen((o) => !o)}
               title="Calculation history"
             >
@@ -43,6 +113,7 @@ export const App: React.FC = () => {
               type="button"
               className={`top-pill ${calc.compact ? 'active' : ''}`}
               aria-pressed={calc.compact}
+              onMouseDown={keepFocus}
               onClick={calc.toggleCompact}
               title="Toggle compact split-screen keypad"
             >
@@ -50,12 +121,23 @@ export const App: React.FC = () => {
             </button>
             <button
               type="button"
-              className="top-pill"
-              onClick={calc.toggleTheme}
-              title="Switch Daylight / Obsidian Glass theme"
-              aria-label={`Switch to ${calc.theme === 'light' ? 'dark' : 'light'} theme`}
+              className="top-pill skin-pill"
+              onMouseDown={keepFocus}
+              onClick={calc.cycleSkin}
+              title="Switch Liquid Glass skin (Aqua Glass / Clean Frost / Obsidian)"
+              aria-label={`Skin: ${SKIN_LABELS[calc.skin]}. Click to switch`}
             >
-              {calc.theme === 'light' ? 'Dark' : 'Light'}
+              {SKIN_LABELS[calc.skin]}
+            </button>
+            <button
+              type="button"
+              className="top-pill theme-pill"
+              onMouseDown={keepFocus}
+              onClick={calc.cycleThemeMode}
+              title="Cycle theme: Auto (system) → Light → Dark"
+              aria-label={`Theme mode: ${THEME_LABELS[calc.themeMode]}. Click to cycle`}
+            >
+              {THEME_LABELS[calc.themeMode]}
             </button>
           </div>
         </header>
@@ -72,6 +154,7 @@ export const App: React.FC = () => {
           stoActive={calc.stoPending}
           rclActive={calc.rclPending}
           compact={calc.compact}
+          poweredOff={calc.poweredOff}
         />
 
         {/* Scrollable History Slide-over */}
@@ -90,6 +173,25 @@ export const App: React.FC = () => {
             })
           }
         />
+
+        {/* Subtle PWA Background Update Reload Prompt */}
+        {updateReady && (
+          <div className="pwa-update-toast" role="status" aria-live="polite">
+            <span>Update ready</span>
+            <button type="button" className="pwa-toast-btn" onMouseDown={keepFocus} onClick={reloadWithUpdatedPwa}>
+              Reload
+            </button>
+            <button
+              type="button"
+              className="pwa-toast-dismiss"
+              onMouseDown={keepFocus}
+              onClick={dismissPwaUpdateToast}
+              aria-label="Dismiss update notification"
+            >
+              ✕
+            </button>
+          </div>
+        )}
       </main>
     </div>
   );

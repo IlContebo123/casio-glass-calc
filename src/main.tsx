@@ -1,20 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
 import { ensureMathLiveConfigured } from './lib/mathliveSetup';
+import { initPwaUpdates } from './lib/pwaUpdateStore';
 import App from './App';
 import './styles/index.css';
 
 ensureMathLiveConfigured();
-
-if ('serviceWorker' in navigator) {
-  registerSW({
-    immediate: true,
-    onOfflineReady() {
-      // Offline precache ready
-    },
-  });
-}
+initPwaUpdates();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

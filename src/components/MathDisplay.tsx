@@ -44,8 +44,14 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     memory,
     exprLatex,
     setExprLatex,
+    onUserFieldEdit,
     evalResult,
     displayMode,
+    justEvaluated,
+    clearStaleResult,
+    poweredOff,
+    wakeUp,
+    edgeToEdge,
     shift,
     alpha,
     hyp,
@@ -82,12 +88,17 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
   } = calc;
 
   const isMathEditorVisible =
+    !poweredOff &&
     !errorState &&
     !overlay &&
     !promptFlow &&
     (mode === 'COMP' ||
       (mode === 'STAT' && statState.screen === 'calc') ||
       (mode === 'TABLE' && tableState.screen === 'expr'));
+
+  const keepFocus = (e: React.MouseEvent) => {
+    e.preventDefault();
+  };
 
   // Mount MathfieldElement configuration & bridge
   useEffect(() => {
@@ -112,28 +123,101 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       // ignore in stripped jsdom
     }
 
-    const handleInput = () => {
-      const val = typeof mf.getValue === 'function' ? mf.getValue() : mf.textContent ?? '';
-      setExprLatex(val);
+    const focusMathField = () => {
+      try {
+        (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
+      } catch {
+        mf.focus?.();
+      }
     };
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleInput = () => {
+      const val = typeof mf.getValue === 'function' ? mf.getValue() : mf.textContent ?? '';
+      onUserFieldEdit(val);
+    };
+
+    const handleKeyDownCapture = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         pressKey('EQ');
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        pressKey('AC');
+        return;
+      }
+      if (!justEvaluated) return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        e.stopPropagation();
+        pressKey('LEFT');
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        e.stopPropagation();
+        pressKey('RIGHT');
+        return;
+      }
+      if (e.key === 'Backspace') {
+        clearStaleResult();
+        return;
+      }
+
+      const binMap: Record<string, Parameters<typeof pressKey>[0]> = {
+        '+': 'ADD',
+        '-': 'SUB',
+        '*': 'MUL',
+        '/': 'DIV',
+      };
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (binMap[e.key]) {
+          e.preventDefault();
+          e.stopPropagation();
+          pressKey(binMap[e.key]);
+          return;
+        }
+        if (e.key === '^') {
+          e.preventDefault();
+          e.stopPropagation();
+          pressKey('POW');
+          return;
+        }
+        if (e.key === '!' || e.key === '%') {
+          e.preventDefault();
+          e.stopPropagation();
+          clearStaleResult();
+          if (typeof mf.setValue === 'function' && typeof mf.insert === 'function') {
+            mf.setValue('\\text{Ans}', { silenceNotifications: true });
+            mf.executeCommand?.('moveToMathfieldEnd');
+            mf.insert(e.key === '!' ? '!' : '\\%', { focus: true });
+            setExprLatex(typeof mf.getValue === 'function' ? mf.getValue() : '');
+          }
+          return;
+        }
+        if (e.key.length === 1 && /^[0-9a-zA-Z.(]$/.test(e.key)) {
+          clearStaleResult();
+          if (typeof mf.setValue === 'function') {
+            mf.setValue('', { silenceNotifications: true });
+          }
+          setExprLatex('');
+        }
       }
     };
 
     mf.addEventListener('input', handleInput);
-    mf.addEventListener('keydown', handleKeyDown);
+    mf.addEventListener('keydown', handleKeyDownCapture, true);
 
     editorRef.current = {
       insert: (latex: string, opts) => {
+        if (opts?.focus !== false) focusMathField();
         if (typeof mf.insert === 'function') {
           mf.insert(latex, {
             insertionMode: 'replaceSelection',
             selectionMode: 'placeholder',
-            focus: opts?.focus ?? false,
+            focus: opts?.focus ?? true,
           });
           const updated = typeof mf.getValue === 'function' ? mf.getValue() : '';
           setExprLatex(updated);
@@ -142,6 +226,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         }
       },
       deleteBackward: () => {
+        focusMathField();
         if (typeof mf.executeCommand === 'function') {
           mf.executeCommand('deleteBackward');
           setExprLatex(typeof mf.getValue === 'function' ? mf.getValue() : '');
@@ -150,6 +235,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         }
       },
       moveCursor: (dir) => {
+        focusMathField();
         if (typeof mf.executeCommand === 'function') {
           const cmdMap = {
             left: 'moveToPreviousChar',
@@ -158,6 +244,18 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
             down: 'moveDown',
           } as const;
           mf.executeCommand(cmdMap[dir]);
+        }
+      },
+      moveToStart: () => {
+        focusMathField();
+        if (typeof mf.executeCommand === 'function') {
+          mf.executeCommand('moveToMathfieldStart');
+        }
+      },
+      moveToEnd: () => {
+        focusMathField();
+        if (typeof mf.executeCommand === 'function') {
+          mf.executeCommand('moveToMathfieldEnd');
         }
       },
       setValue: (latex: string) => {
@@ -174,16 +272,67 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         }
         return exprLatex;
       },
-      focus: () => {
-        mf.focus?.();
-      },
+      focus: focusMathField,
     };
 
     return () => {
       mf.removeEventListener('input', handleInput);
-      mf.removeEventListener('keydown', handleKeyDown);
+      mf.removeEventListener('keydown', handleKeyDownCapture, true);
     };
-  }, [editorRef, exprLatex, isMathEditorVisible, pressKey, setExprLatex]);
+  }, [clearStaleResult, editorRef, exprLatex, isMathEditorVisible, justEvaluated, onUserFieldEdit, pressKey, setExprLatex]);
+
+  // Keep MathfieldElement focused & blinking caret active whenever workspace is visible
+  useEffect(() => {
+    if (!isMathEditorVisible) return;
+    const mf = mfRef.current;
+    if (!mf) return;
+    const t = window.setTimeout(() => {
+      try {
+        (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
+      } catch {
+        mf.focus?.();
+      }
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [isMathEditorVisible]);
+
+  // Global physical keyboard fallback if user clicked empty casing glass instead of math-field
+  useEffect(() => {
+    if (!isMathEditorVisible) return;
+    const onWinKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'MATH-FIELD' ||
+          Boolean(target.closest('math-field')))
+      ) {
+        return;
+      }
+      const mf = mfRef.current;
+      if (!mf || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        pressKey('EQ');
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        pressKey('AC');
+        return;
+      }
+      if (/^[0-9+\-*/^().!%a-zA-Z]$/.test(e.key) || e.key === 'Backspace' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        try {
+          (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
+        } catch {
+          mf.focus?.();
+        }
+      }
+    };
+    window.addEventListener('keydown', onWinKeyDown);
+    return () => window.removeEventListener('keydown', onWinKeyDown);
+  }, [isMathEditorVisible, pressKey]);
 
   // Keep MathfieldElement synchronized when exprLatex updates externally (e.g. history re-insert)
   useEffect(() => {
@@ -201,7 +350,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     (mode === 'TABLE' && tableState.screen === 'result');
 
   return (
-    <section className="lcd-shell" aria-label="Calculator Display">
+    <section className={`lcd-shell ${poweredOff ? 'is-sleeping' : ''}`} aria-label="Calculator Display">
       {/* Top Casio Status Strip */}
       <div className="lcd-status-bar" role="status" aria-live="polite">
         <div className="lcd-badges-left">
@@ -226,27 +375,44 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
       {/* Main LCD Screen Body */}
       <div className="lcd-pane">
-        {errorState && (
+        {poweredOff && (
+          <div
+            className="lcd-sleep-screen"
+            role="button"
+            tabIndex={0}
+            aria-label="Calculator is sleeping. Activate to wake up."
+            onClick={wakeUp}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') wakeUp();
+            }}
+          >
+            <div className="sleep-brand">CASIO</div>
+            <div className="sleep-subtitle">fx-570ES PLUS · Powered Off</div>
+            <div className="sleep-hint">Tap [ON] to wake</div>
+          </div>
+        )}
+
+        {!poweredOff && errorState && (
           <div className="lcd-error-screen" role="alert">
             <div className="lcd-error-title">{errorState.kind}</div>
             {errorState.detail && <div className="lcd-error-detail">{errorState.detail}</div>}
             <div className="lcd-error-actions">
-              <button type="button" className="lcd-chip-btn" onClick={() => pressKey('AC')}>
+              <button type="button" className="lcd-chip-btn" onMouseDown={keepFocus} onClick={() => pressKey('AC')}>
                 [AC] : Cancel
               </button>
-              <button type="button" className="lcd-chip-btn" onClick={() => setErrorState(null)}>
+              <button type="button" className="lcd-chip-btn" onMouseDown={keepFocus} onClick={() => setErrorState(null)}>
                 [◀][▶] : Edit
               </button>
             </div>
           </div>
         )}
 
-        {/* Overlay Menus: MODE / SETUP / CLR / STAT_MENU */}
-        {!errorState && overlay?.kind === 'MODE' && (
+        {/* Overlay Menus: MODE / SETUP / DRG / CLR / STAT_MENU */}
+        {!poweredOff && !errorState && overlay?.kind === 'MODE' && (
           <div className="lcd-menu" role="menu" aria-label="MODE Menu">
             <div className="lcd-menu-header">MODE</div>
             <div className="lcd-menu-grid">
-              <button type="button" className="lcd-menu-item" onClick={() => selectCalcMode('COMP')}>
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => selectCalcMode('COMP')}>
                 <span>1: COMP</span>
                 <small>Standard</small>
               </button>
@@ -254,7 +420,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 <span>2: CMPLX</span>
                 <small>Soon</small>
               </button>
-              <button type="button" className="lcd-menu-item" onClick={() => selectCalcMode('STAT')}>
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => selectCalcMode('STAT')}>
                 <span>3: STAT</span>
                 <small>Stats/Reg</small>
               </button>
@@ -262,7 +428,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 <span>4: BASE-N</span>
                 <small>Soon</small>
               </button>
-              <button type="button" className="lcd-menu-item" onClick={() => selectCalcMode('EQN')}>
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => selectCalcMode('EQN')}>
                 <span>5: EQN</span>
                 <small>Systems/Roots</small>
               </button>
@@ -270,7 +436,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 <span>6: MATRIX</span>
                 <small>Soon</small>
               </button>
-              <button type="button" className="lcd-menu-item" onClick={() => selectCalcMode('TABLE')}>
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => selectCalcMode('TABLE')}>
                 <span>7: TABLE</span>
                 <small>f(x) table</small>
               </button>
@@ -282,13 +448,39 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!errorState && overlay?.kind === 'SETUP' && (
+        {!poweredOff && !errorState && overlay?.kind === 'DRG' && (
+          <div className="lcd-menu" role="menu" aria-label="DRG Angle Unit Menu">
+            <div className="lcd-menu-header">
+              <span>DRG▸ Angle Unit Override</span>
+              <button type="button" className="lcd-mini-nav" onMouseDown={keepFocus} onClick={() => setOverlay(null)}>
+                [AC] Cancel
+              </button>
+            </div>
+            <div className="lcd-menu-grid single-col">
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
+                <span>1: °</span>
+                <small>Degrees (insert °)</small>
+              </button>
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
+                <span>2: r</span>
+                <small>Radians (insert ʳ)</small>
+              </button>
+              <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(3)}>
+                <span>3: g</span>
+                <small>Gradians (insert ᵍ)</small>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!poweredOff && !errorState && overlay?.kind === 'SETUP' && (
           <div className="lcd-menu" role="menu" aria-label="SETUP Menu">
             <div className="lcd-menu-header">
               <span>SETUP {overlay.sub ? `› ${overlay.sub}` : `(Page ${overlay.page}/2)`}</span>
               <button
                 type="button"
                 className="lcd-mini-nav"
+                onMouseDown={keepFocus}
                 onClick={() => setOverlay({ kind: 'SETUP', page: overlay.page === 1 ? 2 : 1 })}
               >
                 {overlay.page === 1 ? '▼ Page 2' : '▲ Page 1'}
@@ -300,7 +492,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 <div>Fix 0~9? (Current: {setup.numberFormat.type === 'Fix' ? setup.numberFormat.digits : 'Norm'})</div>
                 <div className="lcd-digit-row">
                   {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-                    <button key={d} type="button" className="lcd-chip-btn" onClick={() => handleOverlayDigit(d)}>
+                    <button key={d} type="button" className="lcd-chip-btn" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(d)}>
                       {d}
                     </button>
                   ))}
@@ -313,7 +505,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 <div>Sci 1~10? (0 = 10 sig digits)</div>
                 <div className="lcd-digit-row">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => (
-                    <button key={d} type="button" className="lcd-chip-btn" onClick={() => handleOverlayDigit(d)}>
+                    <button key={d} type="button" className="lcd-chip-btn" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(d)}>
                       {d === 0 ? '10' : d}
                     </button>
                   ))}
@@ -323,11 +515,11 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
             {overlay.sub === 'Norm' && (
               <div className="lcd-menu-grid">
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(1)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
                   <span>1: Norm 1</span>
                   <small>|x| &lt; 10⁻² → Sci</small>
                 </button>
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(2)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
                   <span>2: Norm 2</span>
                   <small>|x| &lt; 10⁻⁹ → Sci</small>
                 </button>
@@ -336,11 +528,11 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
             {overlay.sub === 'Frac' && (
               <div className="lcd-menu-grid">
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(1)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
                   <span>1: ab/c</span>
                   <small>Mixed fraction</small>
                 </button>
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(2)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
                   <span>2: d/c</span>
                   <small>Improper fraction</small>
                 </button>
@@ -349,48 +541,61 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
             {overlay.sub === 'StatFreq' && (
               <div className="lcd-menu-grid">
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(1)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
                   <span>1: ON</span>
                   <small>Show STAT FREQ</small>
                 </button>
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(2)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
                   <span>2: OFF</span>
                   <small>Hide STAT FREQ</small>
                 </button>
               </div>
             )}
 
+            {overlay.sub === 'Screen' && (
+              <div className="lcd-menu-grid">
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
+                  <span>1: Fullscreen</span>
+                  <small>Toggle browser FS</small>
+                </button>
+                <button type="button" className={`lcd-menu-item ${edgeToEdge ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
+                  <span>2: Edge-to-Edge</span>
+                  <small>{edgeToEdge ? 'ON (Mobile/PWA)' : 'OFF'}</small>
+                </button>
+              </div>
+            )}
+
             {!overlay.sub && overlay.page === 1 && (
               <div className="lcd-menu-grid">
-                <button type="button" className={`lcd-menu-item ${setup.ioMode === 'MthIO' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(1)}>
+                <button type="button" className={`lcd-menu-item ${setup.ioMode === 'MthIO' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
                   <span>1: MthIO</span>
                   <small>Natural display</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.ioMode === 'LineIO' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(2)}>
+                <button type="button" className={`lcd-menu-item ${setup.ioMode === 'LineIO' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
                   <span>2: LineIO</span>
                   <small>Linear output</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.angleUnit === 'Deg' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(3)}>
+                <button type="button" className={`lcd-menu-item ${setup.angleUnit === 'Deg' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(3)}>
                   <span>3: Deg</span>
                   <small>Degrees</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.angleUnit === 'Rad' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(4)}>
+                <button type="button" className={`lcd-menu-item ${setup.angleUnit === 'Rad' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(4)}>
                   <span>4: Rad</span>
                   <small>Radians</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.angleUnit === 'Gra' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(5)}>
+                <button type="button" className={`lcd-menu-item ${setup.angleUnit === 'Gra' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(5)}>
                   <span>5: Gra</span>
                   <small>Gradians</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.numberFormat.type === 'Fix' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(6)}>
+                <button type="button" className={`lcd-menu-item ${setup.numberFormat.type === 'Fix' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(6)}>
                   <span>6: Fix</span>
                   <small>Decimal places</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.numberFormat.type === 'Sci' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(7)}>
+                <button type="button" className={`lcd-menu-item ${setup.numberFormat.type === 'Sci' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(7)}>
                   <span>7: Sci</span>
                   <small>Sig digits</small>
                 </button>
-                <button type="button" className={`lcd-menu-item ${setup.numberFormat.type === 'Norm' ? 'selected' : ''}`} onClick={() => handleOverlayDigit(8)}>
+                <button type="button" className={`lcd-menu-item ${setup.numberFormat.type === 'Norm' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(8)}>
                   <span>8: Norm</span>
                   <small>10⁻² / 10⁻⁹</small>
                 </button>
@@ -399,20 +604,24 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
             {!overlay.sub && overlay.page === 2 && (
               <div className="lcd-menu-grid">
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(1)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
                   <span>1: ab/c ↔ d/c</span>
                   <small>Current: {setup.fractionFormat}</small>
                 </button>
-                <button type="button" className="lcd-menu-item" onClick={() => handleOverlayDigit(3)}>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(3)}>
                   <span>3: STAT FREQ</span>
                   <small>Current: {setup.statFreq ? 'ON' : 'OFF'}</small>
+                </button>
+                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(4)}>
+                  <span>4: Screen</span>
+                  <small>FS / Edge-to-Edge</small>
                 </button>
               </div>
             )}
           </div>
         )}
 
-        {!errorState && overlay?.kind === 'CLR' && (
+        {!poweredOff && !errorState && overlay?.kind === 'CLR' && (
           <div className="lcd-menu" role="menu" aria-label="CLR Menu">
             <div className="lcd-menu-header">CLR (Clear)</div>
             {overlay.confirmTarget ? (
@@ -448,7 +657,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!errorState && overlay?.kind === 'STAT_MENU' && (
+        {!poweredOff && !errorState && overlay?.kind === 'STAT_MENU' && (
           <div className="lcd-menu" role="menu" aria-label="STAT Menu">
             <div className="lcd-menu-header">
               <span>STAT {overlay.sub ? `› ${overlay.sub}` : ''}</span>
@@ -529,7 +738,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* CALC / SOLVE Interactive Prompt */}
-        {!errorState && !overlay && promptFlow && (
+        {!poweredOff && !errorState && !overlay && promptFlow && (
           <div className="lcd-prompt-flow">
             <div className="lcd-prompt-header">
               <span>{promptFlow.kind === 'SOLVE' ? 'SOLVE for X' : 'CALC'}</span>
@@ -584,7 +793,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* STAT Mode Screens */}
-        {!errorState && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'type' && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'type' && (
           <div className="lcd-menu" role="menu" aria-label="STAT Type">
             <div className="lcd-menu-header">STAT Type</div>
             <div className="lcd-menu-grid">
@@ -598,7 +807,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!errorState && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'data' && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'data' && (
           <div className="lcd-table-editor">
             <div className="lcd-prompt-header">
               <span>STAT Data ({STAT_TYPE_ITEMS.find((t) => t.type === statState.type)?.label})</span>
@@ -697,7 +906,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* EQN Mode Screens */}
-        {!errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'type' && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'type' && (
           <div className="lcd-menu" role="menu" aria-label="EQN Type">
             <div className="lcd-menu-header">EQN Solver</div>
             <div className="lcd-menu-grid single-col">
@@ -711,7 +920,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'coeff' && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'coeff' && (
           <div className="lcd-table-editor">
             <div className="lcd-prompt-header">
               <span>{EQN_TYPE_ITEMS.find((t) => t.type === eqnState.type)?.label}</span>
@@ -782,7 +991,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'result' && eqnState.result && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'result' && eqnState.result && (
           <div className="lcd-eqn-results">
             <div className="lcd-prompt-header">
               <span>EQN Solution</span>
@@ -812,7 +1021,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* TABLE Range & Results */}
-        {!errorState && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'range' && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'range' && (
           <div className="lcd-table-range">
             <div className="lcd-prompt-header">
               <span>TABLE Range</span>
@@ -838,7 +1047,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!errorState && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'result' && (
+        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'result' && (
           <div className="lcd-table-editor">
             <div className="lcd-prompt-header">
               <span>TABLE f(X)</span>
@@ -925,7 +1134,9 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         <button
           type="button"
           className="copy-math-btn"
+          onMouseDown={keepFocus}
           onClick={() => void handleCopyMath()}
+          disabled={poweredOff}
           title="Copies standard Presentation MathML + plain text for OneNote Ctrl+V"
         >
           <span>Copy Math</span>
@@ -935,16 +1146,19 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         <button
           type="button"
           className="action-pill"
+          onMouseDown={keepFocus}
           onClick={toggleCopyMode}
+          disabled={poweredOff}
           title="Toggle OneNote copy format"
         >
           {copyMode === 'equation' ? 'Expr = Ans' : 'Ans only'}
         </button>
 
-        {hasSdToggle && (
+        {hasSdToggle && !poweredOff && (
           <button
             type="button"
             className="action-pill sd-pill"
+            onMouseDown={keepFocus}
             onClick={() => pressKey('SD')}
             title="Toggle Exact ↔ Decimal"
           >

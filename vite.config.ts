@@ -17,6 +17,7 @@ export default defineConfig({
         start_url: '/casio-glass-calc/',
         scope: '/casio-glass-calc/',
         display: 'standalone',
+        display_override: ['window-controls-overlay', 'standalone'],
         orientation: 'any',
         theme_color: '#1e293b',
         background_color: '#0f172a',

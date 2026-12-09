@@ -55,6 +55,14 @@ describe('Exact Fraction, Radical, Trig & Casio Precedence Math', () => {
     expect(() => evalWithAngle('\\tan(90)', 'Deg')).toThrowError(CasioError);
   });
 
+  it('evaluates DRG angle unit overrides (°, r, g) regardless of global angle unit', () => {
+    expect(evalWithAngle('\\sin(30^{\\circ})', 'Rad').exactLatex).toBe('\\frac{1}{2}');
+    expect(evalWithAngle('\\sin(30^\\circ)', 'Rad').exactLatex).toBe('\\frac{1}{2}');
+    expect(evalWithAngle('\\sin((\\frac{\\pi}{6})^{\\mathrm{r}})', 'Deg').exactLatex).toBe('\\frac{1}{2}');
+    expect(evalWithAngle('\\cos(100^{\\mathrm{g}})', 'Deg').exactLatex).toBe('0');
+    expect(evalWithAngle('\\sin(50^{\\mathrm{g}})', 'Deg').exactLatex).toBe('\\frac{\\sqrt{2}}{2}');
+  });
+
   it('enforces authentic Casio fx-570ES PLUS precedence rules', () => {
     // Implicit multiplication binds tighter than explicit ÷ / ×
     expect(evalWithAngle('6\\div 2(1+2)').exactLatex).toBe('1');

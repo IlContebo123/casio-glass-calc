@@ -1,3 +1,5 @@
+import type { MathGlyphName } from '../components/MathKeyGlyph';
+
 export type CasioKeyId =
   | 'SHIFT'
   | 'ALPHA'
@@ -53,11 +55,13 @@ export type CasioKeyId =
 export interface CasioKeySpec {
   id: CasioKeyId;
   primary: string;
+  primaryGlyph?: MathGlyphName;
   shift?: string;
+  shiftGlyph?: MathGlyphName;
   alpha?: string;
   hint: string;
   detail: string;
-  variant?: 'default' | 'num' | 'action' | 'shift' | 'alpha' | 'mode' | 'equals';
+  variant?: 'default' | 'num' | 'action' | 'shift' | 'alpha' | 'mode' | 'equals' | 'ans';
   varLetter?: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'X' | 'Y' | 'M';
 }
 
@@ -73,7 +77,9 @@ export const FLANK_LEFT_KEYS: CasioKeySpec[] = [
   {
     id: 'INTEGRAL',
     primary: '∫□dx',
+    primaryGlyph: 'integral',
     shift: 'd/dx',
+    shiftGlyph: 'derivative',
     alpha: ':',
     hint: 'Definite ∫ / d/dx',
     detail: 'Primary: Definite integral ∫ₐᵇ f(X) dX · SHIFT: Numerical derivative d/dX at X',
@@ -84,6 +90,7 @@ export const FLANK_RIGHT_KEYS: CasioKeySpec[] = [
   {
     id: 'INV',
     primary: 'x⁻¹',
+    primaryGlyph: 'inv',
     shift: 'x!',
     hint: 'Reciprocal / n!',
     detail: 'Primary: Reciprocal (x⁻¹) · SHIFT: Factorial (x!)',
@@ -91,7 +98,9 @@ export const FLANK_RIGHT_KEYS: CasioKeySpec[] = [
   {
     id: 'LOG_BASE',
     primary: 'logₐ□',
+    primaryGlyph: 'logBase',
     shift: 'Σ',
+    shiftGlyph: 'sum',
     hint: 'Log base / Sum',
     detail: 'Primary: Custom-base log_b(x) · SHIFT: Summation Σ(f(X), a, b)',
   },
@@ -101,28 +110,36 @@ export const SCI_ROW_1: CasioKeySpec[] = [
   {
     id: 'FRAC',
     primary: '□/□',
+    primaryGlyph: 'frac',
     shift: 'a □/□',
-    hint: 'Fraction / Mixed',
+    shiftGlyph: 'mixedFrac',
+    hint: 'Frac / Mixed',
     detail: 'Primary: Stacked fraction · SHIFT: Mixed fraction a b/c',
   },
   {
     id: 'SQRT',
     primary: '√□',
+    primaryGlyph: 'sqrt',
     shift: '³√□',
+    shiftGlyph: 'cbrt',
     hint: 'Square / Cube root',
     detail: 'Primary: Square root √ · SHIFT: Cube root ³√',
   },
   {
     id: 'SQR',
     primary: 'x²',
+    primaryGlyph: 'sqr',
     shift: 'x³',
+    shiftGlyph: 'cube',
     hint: 'Square / Cube',
     detail: 'Primary: Square (²) · SHIFT: Cube (³)',
   },
   {
     id: 'POW',
     primary: 'x^□',
+    primaryGlyph: 'pow',
     shift: 'ⁿ√□',
+    shiftGlyph: 'nthRoot',
     hint: 'Power / n-th root',
     detail: 'Primary: Exponent x^□ · SHIFT: n-th root ⁿ√□',
   },
@@ -130,6 +147,7 @@ export const SCI_ROW_1: CasioKeySpec[] = [
     id: 'LOG',
     primary: 'log',
     shift: '10^□',
+    shiftGlyph: 'pow10',
     hint: 'Log₁₀ / 10ˣ',
     detail: 'Primary: Base-10 logarithm · SHIFT: 10 raised to x',
   },
@@ -137,6 +155,7 @@ export const SCI_ROW_1: CasioKeySpec[] = [
     id: 'LN',
     primary: 'ln',
     shift: 'e^□',
+    shiftGlyph: 'powE',
     hint: 'Natural log / eˣ',
     detail: 'Primary: Base-e natural log · SHIFT: Exponential eˣ',
   },
@@ -231,7 +250,9 @@ export const SCI_ROW_3: CasioKeySpec[] = [
   {
     id: 'SD',
     primary: 'S⇔D',
+    primaryGlyph: 'sd',
     shift: 'a b/c⇔d/c',
+    shiftGlyph: 'abdc',
     alpha: 'Y',
     hint: 'Exact ↔ Decimal',
     detail: 'Primary: Toggle exact fraction/surd/π ↔ decimal · SHIFT: Toggle mixed a b/c ↔ improper d/c · ALPHA: Y',
@@ -254,7 +275,7 @@ export const MAIN_ROWS: CasioKeySpec[][] = [
     { id: '8', primary: '8', hint: '8', detail: 'Digit 8', variant: 'num' },
     { id: '9', primary: '9', shift: 'CLR', hint: '9 / Clear mem', detail: 'Digit 9 · SHIFT (CLR): Clear Setup / Memory / All', variant: 'num' },
     { id: 'DEL', primary: 'DEL', shift: 'INS', hint: 'Backspace', detail: 'Primary: Delete token at cursor · SHIFT: Insert mode', variant: 'action' },
-    { id: 'AC', primary: 'AC', shift: 'OFF', hint: 'Clear screen', detail: 'All Clear / Cancel menu or prompt', variant: 'action' },
+    { id: 'AC', primary: 'AC', shift: 'OFF', hint: 'Clear / Off', detail: 'Primary: All Clear / Cancel · SHIFT (OFF): Sleep / Close PWA', variant: 'action' },
   ],
   [
     { id: '4', primary: '4', hint: '4', detail: 'Digit 4', variant: 'num' },
@@ -273,8 +294,8 @@ export const MAIN_ROWS: CasioKeySpec[][] = [
   [
     { id: '0', primary: '0', shift: 'Rnd', hint: '0 / Round', detail: 'Digit 0 · SHIFT: Rnd() rounds to current display format', variant: 'num' },
     { id: 'DOT', primary: '.', shift: 'Ran#', alpha: 'RanInt', hint: 'Decimal / Random', detail: 'Decimal point · SHIFT: Ran# [0,1) · ALPHA: RanInt#(a,b)', variant: 'num' },
-    { id: 'EXP10', primary: '×10ˣ', shift: 'π', alpha: 'e', hint: '×10ˣ / π / e', detail: 'Primary: Scientific ×10ˣ · SHIFT: π · ALPHA: Euler e', variant: 'num' },
-    { id: 'ANS', primary: 'Ans', hint: 'Last answer', detail: 'Inserts exact/decimal value of previous calculation', variant: 'default' },
+    { id: 'EXP10', primary: '×10ˣ', primaryGlyph: 'exp10', shift: 'π', alpha: 'e', hint: '×10ˣ / π / e', detail: 'Primary: Scientific ×10ˣ · SHIFT: π · ALPHA: Euler e', variant: 'num' },
+    { id: 'ANS', primary: 'Ans', shift: 'DRG▸', hint: 'Last ans / DRG▸', detail: 'Primary: Last answer (Ans) · SHIFT (DRG▸): Angle unit override (° / r / g)', variant: 'ans' },
     { id: 'EQ', primary: '=', shift: '≈', hint: 'Evaluate / ≈ Dec', detail: 'Primary: Evaluate expression · SHIFT (≈): Immediate decimal result', variant: 'equals' },
   ],
 ];
@@ -284,7 +305,7 @@ export const ALL_KEY_SPECS: Record<string, CasioKeySpec> = Object.fromEntries(
     { id: 'SHIFT' as const, primary: 'SHIFT', hint: 'Yellow 2nd fn', detail: 'Activates yellow secondary key functions', variant: 'shift' as const },
     { id: 'ALPHA' as const, primary: 'ALPHA', hint: 'Red vars A–F', detail: 'Activates red variable letters A–F, X, Y, M and constants', variant: 'alpha' as const },
     { id: 'MODE' as const, primary: 'MODE', shift: 'SETUP', hint: 'Modes / Setup', detail: 'Primary: COMP / STAT / EQN / TABLE · SHIFT: Angle, MthIO/LineIO, Fix/Sci/Norm', variant: 'mode' as const },
-    { id: 'ON' as const, primary: 'ON', hint: 'Reset prompt', detail: 'Clears screen and returns to active mode input', variant: 'mode' as const },
+    { id: 'ON' as const, primary: 'ON', hint: 'Wake / Reset', detail: 'Wakes calculator from sleep or resets active expression', variant: 'mode' as const },
     { id: 'UP' as const, primary: '▲', hint: 'Move / History', detail: 'Move cursor up or recall previous calculation', variant: 'default' as const },
     { id: 'DOWN' as const, primary: '▼', hint: 'Move / Next', detail: 'Move cursor down or step through results', variant: 'default' as const },
     { id: 'LEFT' as const, primary: '◀', hint: 'Cursor left', detail: 'Move cursor left into fraction, root, or exponent', variant: 'default' as const },

@@ -335,6 +335,38 @@ function evalAst(node: CasioNode, ctx: EvalContext, localScope: Partial<Record<V
       return { decimal: dec, exact };
     }
 
+    case 'angleCast': {
+      const inner = evalAst(node.arg, ctx, localScope);
+      const target = ctx.setup.angleUnit;
+      if (node.from === target) return inner;
+
+      if (node.from === 'Rad') {
+        const factor = target === 'Deg' ? 180 : 200;
+        const dec = inner.decimal.mul(factor).div(getPiDecimal());
+        let exact: ExactValue | null = null;
+        if (inner.exact?.kind === 'piMultiple') {
+          exact = { kind: 'surd', value: inner.exact.coeff.scale(BigRational.fromInt(factor)) };
+        }
+        return { decimal: dec, exact };
+      }
+
+      // from === 'Gra'
+      if (target === 'Deg') {
+        const scaleRat = new BigRational(9n, 10n);
+        const dec = inner.decimal.mul(9).div(10);
+        const exact: ExactValue | null =
+          inner.exact?.kind === 'surd' ? { kind: 'surd', value: inner.exact.value.scale(scaleRat) } : null;
+        return { decimal: dec, exact };
+      }
+      // Gra -> Rad
+      const dec = inner.decimal.mul(getPiDecimal()).div(200);
+      let exact: ExactValue | null = null;
+      if (inner.exact?.kind === 'surd') {
+        exact = { kind: 'piMultiple', coeff: inner.exact.value.scale(new BigRational(1n, 200n)) };
+      }
+      return { decimal: dec, exact };
+    }
+
     case 'unary': {
       const inner = evalAst(node.arg, ctx, localScope);
       if (node.op === '+') return inner;
@@ -896,6 +928,7 @@ function astContainsRuntimeSymbols(node: CasioNode): boolean {
     case 'unary':
     case 'postfix':
     case 'call':
+    case 'angleCast':
       return astContainsRuntimeSymbols(node.arg);
     case 'dms':
       return (

@@ -51,9 +51,25 @@ describe('Casio Glass Calc UI Integration', () => {
     expect(screen.getByText('Plug in values')).toBeInTheDocument();
     expect(screen.getByText('Exact ↔ Decimal')).toBeInTheDocument();
 
-    // Theme & Compact toggles
-    fireEvent.click(screen.getByRole('button', { name: /Switch to dark theme/i }));
+    // Theme, Skin & Compact toggles
+    const themeBtn = screen.getByRole('button', { name: /Theme mode:/i });
+    expect(themeBtn).toHaveTextContent('Auto');
+    fireEvent.click(themeBtn); // Auto -> Light
+    expect(themeBtn).toHaveTextContent('Light');
+    expect(container.querySelector('.theme-light')).toBeInTheDocument();
+    fireEvent.click(themeBtn); // Light -> Dark
+    expect(themeBtn).toHaveTextContent('Dark');
     expect(container.querySelector('.theme-dark')).toBeInTheDocument();
+
+    const skinBtn = screen.getByRole('button', { name: /Skin:/i });
+    expect(skinBtn).toHaveTextContent('Aqua');
+    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Frost');
+    expect(container.querySelector('.app-viewport[data-skin="frost"]')).toBeInTheDocument();
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Obsidian');
+    expect(container.querySelector('.app-viewport[data-skin="obsidian"]')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mini' }));
     expect(container.querySelector('.calc-shell.is-compact')).toBeInTheDocument();

@@ -65,6 +65,7 @@ export type CasioNode =
   | { type: 'unary'; op: '+' | '-'; arg: CasioNode }
   | { type: 'postfix'; op: 'factorial' | 'percent'; arg: CasioNode }
   | { type: 'dms'; deg: CasioNode; min?: CasioNode; sec?: CasioNode }
+  | { type: 'angleCast'; from: 'Rad' | 'Gra'; arg: CasioNode }
   | { type: 'binary'; op: '+' | '-' | '*' | '/' | 'impMul' | 'pow' | 'nPr' | 'nCr'; left: CasioNode; right: CasioNode }
   | { type: 'root'; index: CasioNode; arg: CasioNode }
   | { type: 'logBase'; base: CasioNode; arg: CasioNode }
@@ -258,6 +259,10 @@ function tokenize(input: string): Token[] {
             tokens.push({ kind: 'IDENT', value: 'nPr', pos: start });
           } else if ((cmd === '\\operatorname' || cmd === '\\mathbf') && (inner === 'C' || inner === 'nCr')) {
             tokens.push({ kind: 'IDENT', value: 'nCr', pos: start });
+          } else if (cmd === '\\mathrm' && inner === 'r') {
+            tokens.push({ kind: 'IDENT', value: 'drg_r', pos: start });
+          } else if (cmd === '\\mathrm' && inner === 'g') {
+            tokens.push({ kind: 'IDENT', value: 'drg_g', pos: start });
           } else {
             tokens.push({ kind: 'IDENT', value: inner, pos: start });
           }
@@ -620,12 +625,21 @@ class Parser {
       // 4. Power ^ (precedence 90, right-associative) — tighter than unary minus!
       if (tok.kind === 'CARET' && minPrec <= 90) {
         this.next();
-        // Check for degree symbol ^{\circ}
-        if (this.peek().kind === 'LBRACE' && this.peek(1).kind === 'CMD' && this.peek(1).value === '\\circ' && this.peek(2).kind === 'RBRACE') {
-          this.next();
-          this.next();
-          this.next();
-          // Check if followed by minutes/seconds
+        // Check for degree symbol ^{\circ} or unbraced ^\circ
+        const isBracedCirc =
+          this.peek().kind === 'LBRACE' &&
+          this.peek(1).kind === 'CMD' &&
+          this.peek(1).value === '\\circ' &&
+          this.peek(2).kind === 'RBRACE';
+        const isUnbracedCirc = this.peek().kind === 'CMD' && this.peek().value === '\\circ';
+        if (isBracedCirc || isUnbracedCirc) {
+          if (isBracedCirc) {
+            this.next();
+            this.next();
+            this.next();
+          } else {
+            this.next();
+          }
           let minNode: CasioNode | undefined;
           let secNode: CasioNode | undefined;
           if (this.peek().kind === 'NUM') {
@@ -639,6 +653,26 @@ class Parser {
             }
           }
           left = { type: 'dms', deg: left, min: minNode, sec: secNode };
+          continue;
+        }
+        // Check for DRG▸ radian ^{\mathrm{r}} or gradian ^{\mathrm{g}} (braced or unbraced)
+        const isBracedDrg =
+          this.peek().kind === 'LBRACE' &&
+          this.peek(1).kind === 'IDENT' &&
+          (this.peek(1).value === 'drg_r' || this.peek(1).value === 'drg_g') &&
+          this.peek(2).kind === 'RBRACE';
+        const isUnbracedDrg =
+          this.peek().kind === 'IDENT' && (this.peek().value === 'drg_r' || this.peek().value === 'drg_g');
+        if (isBracedDrg || isUnbracedDrg) {
+          let drgVal: string;
+          if (isBracedDrg) {
+            this.next();
+            drgVal = this.next().value;
+            this.next();
+          } else {
+            drgVal = this.next().value;
+          }
+          left = { type: 'angleCast', from: drgVal === 'drg_r' ? 'Rad' : 'Gra', arg: left };
           continue;
         }
         const right = this.consumeSingleArgOrBraced();
@@ -1055,6 +1089,7 @@ export function extractVariables(node: CasioNode, bound = new Set<VarName>()): V
       case 'unary':
       case 'postfix':
       case 'call':
+      case 'angleCast':
         visit(n.arg, localBound);
         break;
       case 'dms':

@@ -10,6 +10,7 @@ import {
   SCI_ROW_2,
   SCI_ROW_3,
 } from '../data/keypadLayout';
+import { MathKeyGlyph } from './MathKeyGlyph';
 
 interface KeypadProps {
   onPress: (id: CasioKeyId) => void;
@@ -19,6 +20,7 @@ interface KeypadProps {
   stoActive: boolean;
   rclActive: boolean;
   compact: boolean;
+  poweredOff: boolean;
 }
 
 interface TooltipState {
@@ -33,6 +35,7 @@ export const Keypad: React.FC<KeypadProps> = ({
   stoActive,
   rclActive,
   compact,
+  poweredOff,
 }) => {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
@@ -43,6 +46,11 @@ export const Keypad: React.FC<KeypadProps> = ({
       window.clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Keep <math-field> focus and blinking caret persistent on every button/D-pad tap
+    e.preventDefault();
   };
 
   const handlePointerDown = (spec: CasioKeySpec) => {
@@ -73,25 +81,33 @@ export const Keypad: React.FC<KeypadProps> = ({
       (spec.id === 'ALPHA' && alphaActive) ||
       (spec.id === 'RCL' && (stoActive || rclActive));
     const varTargetLit = (stoActive || rclActive) && Boolean(spec.varLetter);
+    const wakeReady = poweredOff && spec.id === 'ON';
 
     return (
       <div key={spec.id} className={`key-cell ${extraClass}`}>
         <div className="key-legends" aria-hidden="true">
-          {spec.shift && <span className="legend-shift">{spec.shift}</span>}
+          {spec.shift && (
+            <span className="legend-shift">
+              {spec.shiftGlyph ? <MathKeyGlyph name={spec.shiftGlyph} className="legend-glyph" /> : spec.shift}
+            </span>
+          )}
           {spec.alpha && <span className="legend-alpha">{spec.alpha}</span>}
         </div>
         <button
           type="button"
           data-key={spec.id}
           aria-label={spec.detail}
-          className={`casio-key variant-${spec.variant ?? 'default'} ${isModifierLit ? 'modifier-lit' : ''} ${varTargetLit ? 'var-target' : ''}`}
+          className={`casio-key variant-${spec.variant ?? 'default'} ${isModifierLit ? 'modifier-lit' : ''} ${varTargetLit ? 'var-target' : ''} ${wakeReady ? 'wake-ready' : ''}`}
+          onMouseDown={handleMouseDown}
           onPointerDown={() => handlePointerDown(spec)}
           onPointerUp={handlePointerUpOrCancel}
           onPointerLeave={handlePointerUpOrCancel}
           onPointerCancel={handlePointerUpOrCancel}
           onClick={() => handleKeyClick(spec)}
         >
-          <span className="key-primary">{spec.primary}</span>
+          <span className="key-primary">
+            {spec.primaryGlyph ? <MathKeyGlyph name={spec.primaryGlyph} className="primary-glyph" /> : spec.primary}
+          </span>
           {showHints && <span className="key-hint-overlay">{spec.hint}</span>}
         </button>
       </div>
@@ -99,12 +115,22 @@ export const Keypad: React.FC<KeypadProps> = ({
   };
 
   return (
-    <div className={`keypad-root ${compact ? 'is-compact' : ''}`} role="group" aria-label="Calculator Keypad">
+    <div
+      className={`keypad-root ${compact ? 'is-compact' : ''} ${poweredOff ? 'is-sleeping' : ''}`}
+      role="group"
+      aria-label="Calculator Keypad"
+    >
       {tooltip && (
         <div className="key-longpress-tooltip" role="tooltip">
           <div className="tooltip-head">
             <strong>{tooltip.spec.primary}</strong>
-            <button type="button" className="tooltip-close" onClick={() => setTooltip(null)} aria-label="Close key hint">
+            <button
+              type="button"
+              className="tooltip-close"
+              onMouseDown={handleMouseDown}
+              onClick={() => setTooltip(null)}
+              aria-label="Close key hint"
+            >
               ✕
             </button>
           </div>
@@ -131,6 +157,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             data-key="UP"
             className="dpad-btn dpad-up"
             aria-label="Cursor Up / History"
+            onMouseDown={handleMouseDown}
             onClick={() => onPress('UP')}
           >
             ▲
@@ -140,6 +167,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             data-key="LEFT"
             className="dpad-btn dpad-left"
             aria-label="Cursor Left"
+            onMouseDown={handleMouseDown}
             onClick={() => onPress('LEFT')}
           >
             ◀
@@ -152,6 +180,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             data-key="RIGHT"
             className="dpad-btn dpad-right"
             aria-label="Cursor Right"
+            onMouseDown={handleMouseDown}
             onClick={() => onPress('RIGHT')}
           >
             ▶
@@ -161,6 +190,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             data-key="DOWN"
             className="dpad-btn dpad-down"
             aria-label="Cursor Down"
+            onMouseDown={handleMouseDown}
             onClick={() => onPress('DOWN')}
           >
             ▼
