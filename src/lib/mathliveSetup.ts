@@ -1,0 +1,40 @@
+import * as MathLive from 'mathlive';
+import 'mathlive/static.css';
+
+let initialized = false;
+
+export function ensureMathLiveConfigured(): void {
+  if (initialized) return;
+  initialized = true;
+
+  if (typeof window === 'undefined') return;
+  const MFE = (MathLive as unknown as {
+    MathfieldElement?: {
+      fontsDirectory: string | null;
+      soundsDirectory: string | null;
+      keypressSound?: unknown;
+      plonkSound?: unknown;
+    };
+  }).MathfieldElement;
+
+  if (MFE) {
+    const base = import.meta.env.BASE_URL || '/casio-glass-calc/';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    MFE.fontsDirectory = `${normalizedBase}mathlive-fonts`;
+    MFE.soundsDirectory = null;
+    MFE.keypressSound = null;
+    MFE.plonkSound = null;
+  }
+}
+
+export function renderLatexMarkupSafe(latex: string): string {
+  try {
+    ensureMathLiveConfigured();
+    if (typeof MathLive.convertLatexToMarkup === 'function') {
+      return MathLive.convertLatexToMarkup(latex, { defaultMode: 'math' });
+    }
+  } catch {
+    // Fallback below if running in stripped test DOM
+  }
+  return latex;
+}

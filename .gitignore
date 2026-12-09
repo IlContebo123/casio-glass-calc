@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build & generated assets
+dist/
+public/mathlive-fonts/
+coverage/
+*.tsbuildinfo
+
+# Environment & local files
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db
