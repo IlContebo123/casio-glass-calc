@@ -239,6 +239,10 @@ function tokenize(input: string): Token[] {
         tokens.push({ kind: 'IDENT', value: 'e', pos: start });
         continue;
       }
+      if (cmd === '\\Ans') {
+        tokens.push({ kind: 'IDENT', value: 'Ans', pos: start });
+        continue;
+      }
       if (cmd === '\\dfrac' || cmd === '\\tfrac') {
         tokens.push({ kind: 'CMD', value: '\\frac', pos: start });
         continue;
@@ -294,6 +298,11 @@ function tokenize(input: string): Token[] {
       const start = i;
       // Recognize multi-letter plain identifiers if user typed sin, cos, Ans, Pol, etc.
       const rest = s.slice(i);
+      if (/^Ans(?![a-zA-Z])/.test(rest)) {
+        i += 3;
+        tokens.push({ kind: 'IDENT', value: 'Ans', pos: start });
+        continue;
+      }
       const wordMatch = /^(Ans|Pol|Rec|RanInt#|Ran#|Rnd|asinh|acosh|atanh|arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|log|ln|nPr|nCr|pi|dx|dX|dt)\b/.exec(
         rest,
       );

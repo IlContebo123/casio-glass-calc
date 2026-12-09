@@ -10,6 +10,7 @@ export interface MathClipboardPayload {
 
 export function normalizeLatexForTemml(latex: string): string {
   return latex
+    .replace(/\\Ans(?![a-zA-Z])/g, '\\mathrm{Ans}')
     .replace(/\\exponentialE/g, 'e')
     .replace(/\\imaginaryI/g, 'i')
     .replace(/\\placeholder\{\}/g, '\\square')
@@ -22,6 +23,7 @@ export function normalizeLatexForTemml(latex: string): string {
 
 export function latexToPlainFallback(latex: string): string {
   return latex
+    .replace(/\\Ans(?![a-zA-Z])/g, 'Ans')
     .replace(/\\left\|/g, '|')
     .replace(/\\right\|/g, '|')
     .replace(/\\left\(/g, '(')

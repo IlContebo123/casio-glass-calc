@@ -68,8 +68,8 @@ describe('Casio Glass Calc UI Integration', () => {
     expect(skinBtn).toHaveTextContent('Frost');
     expect(container.querySelector('.app-viewport[data-skin="frost"]')).toBeInTheDocument();
     fireEvent.click(skinBtn);
-    expect(skinBtn).toHaveTextContent('Obsidian');
-    expect(container.querySelector('.app-viewport[data-skin="obsidian"]')).toBeInTheDocument();
+    expect(skinBtn).toHaveTextContent('Aqua');
+    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mini' }));
     expect(container.querySelector('.calc-shell.is-compact')).toBeInTheDocument();

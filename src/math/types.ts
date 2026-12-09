@@ -95,6 +95,10 @@ export interface HistoryEntry {
   decimalPlain: string;
   exactLatex: string | null;
   exactPlain: string | null;
+  mixedLatex?: string | null;
+  mixedPlain?: string | null;
+  decimalValue?: string;
+  defaultDisplay?: 'exact' | 'mixed' | 'decimal';
   timestamp: number;
 }
 

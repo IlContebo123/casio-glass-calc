@@ -72,11 +72,11 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
       }
       expect(result.current.evalResult, testCase.label).toBeNull();
       expect(result.current.justEvaluated, testCase.label).toBe(false);
-      expect(result.current.exprLatex, testCase.label).toContain('\\text{Ans}');
+      expect(result.current.exprLatex, testCase.label).toContain('\\Ans');
       expect(result.current.exprLatex, testCase.label).toContain(testCase.expectedSubstr);
     }
 
-    // 3. Pressing LEFT or RIGHT (Replay) returns caret into evaluated expr & clears stale result
+    // 3. Pressing LEFT or RIGHT (Replay) returns caret to start or end of evaluated expr & clears stale result
     const moveToStart = vi.fn();
     const moveToEnd = vi.fn();
     const focus = vi.fn();
@@ -94,7 +94,7 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(result.current.exprLatex).toBe('2+3');
     expect(result.current.evalResult).toBeNull();
     expect(result.current.justEvaluated).toBe(false);
-    expect(moveToEnd).toHaveBeenCalledTimes(1);
+    expect(moveToStart).toHaveBeenCalledTimes(1);
 
     // Clear bridge before re-evaluating next step so state remains self-contained
     result.current.editorRef.current = null;
@@ -111,7 +111,7 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(result.current.exprLatex).toBe('2+3');
     expect(result.current.evalResult).toBeNull();
     expect(result.current.justEvaluated).toBe(false);
-    expect(moveToStart).toHaveBeenCalledTimes(1);
+    expect(moveToEnd).toHaveBeenCalledTimes(1);
   });
 
   it('supports justEvaluated chaining and Replay in the full App UI', () => {
@@ -280,6 +280,7 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     fireEvent.click(themeBtn);
     expect(themeBtn).toHaveTextContent('Light');
     expect(container.querySelector('.theme-light')).toBeInTheDocument();
+    expect(document.documentElement.style.colorScheme).toBe('light');
     const lightColor = meta.getAttribute('content');
     expect(lightColor).toBeTruthy();
     expect(lightColor).not.toBe(autoDarkColor);
@@ -288,9 +289,10 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     fireEvent.click(themeBtn);
     expect(themeBtn).toHaveTextContent('Dark');
     expect(container.querySelector('.theme-dark')).toBeInTheDocument();
+    expect(document.documentElement.style.colorScheme).toBe('dark');
     expect(meta.getAttribute('content')).toBe(autoDarkColor);
 
-    // Skin switching across Aqua -> Frost -> Obsidian
+    // Skin switching across Aqua <-> Frost (Obsidian removed)
     const skinBtn = screen.getByRole('button', { name: /Skin:/i });
     expect(skinBtn).toHaveTextContent('Aqua');
     expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
@@ -300,7 +302,8 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(container.querySelector('.app-viewport[data-skin="frost"]')).toBeInTheDocument();
 
     fireEvent.click(skinBtn);
-    expect(skinBtn).toHaveTextContent('Obsidian');
-    expect(container.querySelector('.app-viewport[data-skin="obsidian"]')).toBeInTheDocument();
+    expect(skinBtn).toHaveTextContent('Aqua');
+    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
+    expect(container.querySelector('.app-viewport[data-skin="obsidian"]')).not.toBeInTheDocument();
   });
 });

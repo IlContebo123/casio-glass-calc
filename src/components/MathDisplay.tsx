@@ -51,7 +51,6 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     clearStaleResult,
     poweredOff,
     wakeUp,
-    edgeToEdge,
     shift,
     alpha,
     hyp,
@@ -119,6 +118,18 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       if ('smartFence' in mf) {
         mf.smartFence = false;
       }
+      if ('defaultMode' in mf) {
+        mf.defaultMode = 'math';
+      }
+      if ('smartMode' in mf) {
+        mf.smartMode = false;
+      }
+      if ('macros' in mf) {
+        mf.macros = {
+          ...mf.macros,
+          Ans: { def: '\\mathrm{Ans}', args: 0, captureSelection: true, expand: false },
+        };
+      }
     } catch {
       // ignore in stripped jsdom
     }
@@ -128,6 +139,17 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
       } catch {
         mf.focus?.();
+      }
+    };
+
+    const forceMathMode = () => {
+      try {
+        if ('mode' in mf && mf.mode !== 'math') {
+          mf.mode = 'math';
+        }
+        mf.executeCommand?.(['switchMode', 'math']);
+      } catch {
+        // ignore in stripped jsdom
       }
     };
 
@@ -145,6 +167,12 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         pressKey('AC');
+        return;
+      }
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && (justEvaluated || exprLatex.trim() === '')) {
+        e.preventDefault();
+        e.stopPropagation();
+        pressKey(e.key === 'ArrowUp' ? 'UP' : 'DOWN');
         return;
       }
       if (!justEvaluated) return;
@@ -190,18 +218,20 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           e.stopPropagation();
           clearStaleResult();
           if (typeof mf.setValue === 'function' && typeof mf.insert === 'function') {
-            mf.setValue('\\text{Ans}', { silenceNotifications: true });
+            mf.setValue('\\Ans', { mode: 'math', silenceNotifications: true });
+            forceMathMode();
             mf.executeCommand?.('moveToMathfieldEnd');
-            mf.insert(e.key === '!' ? '!' : '\\%', { focus: true });
+            mf.insert(e.key === '!' ? '!' : '\\%', { mode: 'math', focus: true });
             setExprLatex(typeof mf.getValue === 'function' ? mf.getValue() : '');
           }
           return;
         }
-        if (e.key.length === 1 && /^[0-9a-zA-Z.(]$/.test(e.key)) {
+        if (e.key.length === 1 && /^[0-9a-zA-Z.()]$/.test(e.key)) {
           clearStaleResult();
           if (typeof mf.setValue === 'function') {
-            mf.setValue('', { silenceNotifications: true });
+            mf.setValue('', { mode: 'math', silenceNotifications: true });
           }
+          forceMathMode();
           setExprLatex('');
         }
       }
@@ -213,8 +243,16 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     editorRef.current = {
       insert: (latex: string, opts) => {
         if (opts?.focus !== false) focusMathField();
+        try {
+          if ('mode' in mf && mf.mode !== 'math') {
+            mf.mode = 'math';
+          }
+        } catch {
+          // ignore
+        }
         if (typeof mf.insert === 'function') {
           mf.insert(latex, {
+            mode: 'math',
             insertionMode: 'replaceSelection',
             selectionMode: 'placeholder',
             focus: opts?.focus ?? true,
@@ -261,10 +299,20 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       setValue: (latex: string) => {
         setExprLatex(latex);
         if (typeof mf.setValue === 'function') {
-          mf.setValue(latex, { silenceNotifications: true });
+          mf.setValue(latex, { mode: 'math', silenceNotifications: true });
         } else {
           mf.textContent = latex;
         }
+        forceMathMode();
+      },
+      reset: () => {
+        setExprLatex('');
+        if (typeof mf.setValue === 'function') {
+          mf.setValue('', { mode: 'math', silenceNotifications: true });
+        } else {
+          mf.textContent = '';
+        }
+        forceMathMode();
       },
       getValue: () => {
         if (typeof mf.getValue === 'function') {
@@ -322,7 +370,14 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         pressKey('AC');
         return;
       }
-      if (/^[0-9+\-*/^().!%a-zA-Z]$/.test(e.key) || e.key === 'Backspace' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (
+        /^[0-9+\-*/^().!%a-zA-Z]$/.test(e.key) ||
+        e.key === 'Backspace' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown'
+      ) {
         try {
           (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
         } catch {
@@ -339,7 +394,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     const mf = mfRef.current;
     if (!mf) return;
     if (typeof mf.getValue === 'function' && mf.getValue() !== exprLatex) {
-      mf.setValue(exprLatex, { silenceNotifications: true });
+      mf.setValue(exprLatex, { mode: 'math', silenceNotifications: true });
     }
   }, [exprLatex, isMathEditorVisible]);
 
@@ -552,19 +607,6 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
               </div>
             )}
 
-            {overlay.sub === 'Screen' && (
-              <div className="lcd-menu-grid">
-                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
-                  <span>1: Fullscreen</span>
-                  <small>Toggle browser FS</small>
-                </button>
-                <button type="button" className={`lcd-menu-item ${edgeToEdge ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(2)}>
-                  <span>2: Edge-to-Edge</span>
-                  <small>{edgeToEdge ? 'ON (Mobile/PWA)' : 'OFF'}</small>
-                </button>
-              </div>
-            )}
-
             {!overlay.sub && overlay.page === 1 && (
               <div className="lcd-menu-grid">
                 <button type="button" className={`lcd-menu-item ${setup.ioMode === 'MthIO' ? 'selected' : ''}`} onMouseDown={keepFocus} onClick={() => handleOverlayDigit(1)}>
@@ -611,10 +653,6 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(3)}>
                   <span>3: STAT FREQ</span>
                   <small>Current: {setup.statFreq ? 'ON' : 'OFF'}</small>
-                </button>
-                <button type="button" className="lcd-menu-item" onMouseDown={keepFocus} onClick={() => handleOverlayDigit(4)}>
-                  <span>4: Screen</span>
-                  <small>FS / Edge-to-Edge</small>
                 </button>
               </div>
             )}
@@ -1104,13 +1142,20 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
             )}
             {mode === 'TABLE' && <div className="lcd-table-prefix">f(X) =</div>}
 
-            <div className="lcd-input-wrap">
+            <div
+              className={`lcd-input-wrap ${justEvaluated ? 'is-evaluated' : ''}`}
+              onPointerDown={() => {
+                if (justEvaluated) {
+                  clearStaleResult();
+                }
+              }}
+            >
               {/* @ts-expect-error math-field custom element registered by MathLive */}
               <math-field
                 ref={(el: MathfieldElement | null) => {
                   mfRef.current = el;
                 }}
-                class="casio-math-field"
+                class={`casio-math-field${justEvaluated ? ' is-evaluated' : ''}`}
                 aria-label="Mathematical expression input"
                 virtualkeyboardpolicy="manual"
                 inputmode="none"

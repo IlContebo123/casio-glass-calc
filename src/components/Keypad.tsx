@@ -27,6 +27,16 @@ interface TooltipState {
   spec: CasioKeySpec;
 }
 
+function triggerHaptic(): void {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(10);
+    }
+  } catch {
+    // Ignore on platforms without vibration support
+  }
+}
+
 export const Keypad: React.FC<KeypadProps> = ({
   onPress,
   showHints,
@@ -71,8 +81,14 @@ export const Keypad: React.FC<KeypadProps> = ({
       longPressedRef.current = false;
       return;
     }
+    triggerHaptic();
     setTooltip(null);
     onPress(spec.id);
+  };
+
+  const handleDpadClick = (dir: 'UP' | 'LEFT' | 'RIGHT' | 'DOWN') => {
+    triggerHaptic();
+    onPress(dir);
   };
 
   const renderKey = (spec: CasioKeySpec, extraClass = '') => {
@@ -158,7 +174,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className="dpad-btn dpad-up"
             aria-label="Cursor Up / History"
             onMouseDown={handleMouseDown}
-            onClick={() => onPress('UP')}
+            onClick={() => handleDpadClick('UP')}
           >
             ▲
           </button>
@@ -168,7 +184,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className="dpad-btn dpad-left"
             aria-label="Cursor Left"
             onMouseDown={handleMouseDown}
-            onClick={() => onPress('LEFT')}
+            onClick={() => handleDpadClick('LEFT')}
           >
             ◀
           </button>
@@ -181,7 +197,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className="dpad-btn dpad-right"
             aria-label="Cursor Right"
             onMouseDown={handleMouseDown}
-            onClick={() => onPress('RIGHT')}
+            onClick={() => handleDpadClick('RIGHT')}
           >
             ▶
           </button>
@@ -191,7 +207,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             className="dpad-btn dpad-down"
             aria-label="Cursor Down"
             onMouseDown={handleMouseDown}
-            onClick={() => onPress('DOWN')}
+            onClick={() => handleDpadClick('DOWN')}
           >
             ▼
           </button>

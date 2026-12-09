@@ -10,18 +10,22 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/*.png', 'mathlive-fonts/*'],
       manifest: {
-        name: 'Casio fx-570ES PLUS — Liquid Glass',
-        short_name: 'fx-570 Glass',
+        name: 'Scientific Calculator',
+        short_name: 'Scientific Calculator',
         description:
           'Offline-first Natural-V.P.A.M. scientific calculator PWA with direct stylus editing and OneNote MathML copy.',
         start_url: '/casio-glass-calc/',
         scope: '/casio-glass-calc/',
         display: 'standalone',
-        display_override: ['window-controls-overlay', 'standalone'],
         orientation: 'any',
-        theme_color: '#1e293b',
-        background_color: '#0f172a',
+        theme_color: '#0b1623',
+        background_color: '#0b1623',
         icons: [
+          {
+            src: '/casio-glass-calc/icons/icon-64.png',
+            sizes: '64x64',
+            type: 'image/png',
+          },
           {
             src: '/casio-glass-calc/icons/icon-192.png',
             sizes: '192x192',

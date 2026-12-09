@@ -145,11 +145,11 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'pow10':
       return (
-        <svg className={cls} viewBox="0 0 26 18" aria-hidden="true">
+        <svg className={cls} viewBox="0 0 27 18" aria-hidden="true">
           <text x="1.5" y="14.5" fontSize="11.5" fontWeight="700" fontFamily="ui-sans-serif, system-ui" fill="currentColor">
             10
           </text>
-          <rect x="16" y="2.2" width="6.8" height="6.4" rx="0.9" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          <rect x="16.8" y="2.2" width="6.8" height="6.4" rx="0.9" fill="none" stroke="currentColor" strokeWidth="1.35" />
         </svg>
       );
 
@@ -159,7 +159,7 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
           <text x="3" y="14.5" fontSize="13" fontStyle="italic" fontFamily="Georgia, serif" fill="currentColor">
             e
           </text>
-          <rect x="11.5" y="2.2" width="6.8" height="6.4" rx="0.9" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          <rect x="11.5" y="2.2" width="6.8" height="6.4" rx="0.9" fill="none" stroke="currentColor" strokeWidth="1.35" />
         </svg>
       );
 
@@ -169,8 +169,8 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
           <text x="1" y="12.2" fontSize="10" fontWeight="700" fontFamily="ui-sans-serif, system-ui" fill="currentColor">
             log
           </text>
-          <rect x="20.2" y="10" width="5" height="5" rx="0.8" fill="currentColor" fillOpacity="0.9" />
-          <rect x="27.2" y="3.8" width="7.2" height="7.2" rx="1" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          <rect x="20.8" y="10" width="5" height="5" rx="0.8" fill="currentColor" fillOpacity="0.9" />
+          <rect x="27.8" y="3.8" width="7.2" height="7.2" rx="1" fill="none" stroke="currentColor" strokeWidth="1.35" />
         </svg>
       );
 
@@ -198,7 +198,7 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
             strokeWidth="1.65"
             strokeLinecap="round"
           />
-          <rect x="11.2" y="5" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          <rect x="11.2" y="5" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" strokeWidth="1.35" />
           <text x="20.4" y="12.5" fontSize="8.8" fontStyle="italic" fontFamily="Georgia, serif" fill="currentColor">
             dx
           </text>
@@ -207,11 +207,15 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'derivative':
       return (
-        <svg className={cls} viewBox="0 0 28 18" aria-hidden="true">
-          <text x="1.5" y="12" fontSize="9.8" fontStyle="italic" fontFamily="Georgia, serif" fill="currentColor">
-            d/dx
+        <svg className={cls} viewBox="0 0 36 18" aria-hidden="true">
+          <text x="1" y="13" fontSize="10.4" fontStyle="italic" fontWeight="600" fontFamily="Georgia, serif" fill="currentColor">
+            d
           </text>
-          <rect x="21" y="4.8" width="5.8" height="6.2" rx="0.8" fill="none" stroke="currentColor" strokeWidth="1.25" />
+          <line x1="8.4" y1="14.2" x2="13.2" y2="3.6" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+          <text x="14" y="13" fontSize="10.4" fontStyle="italic" fontWeight="600" fontFamily="Georgia, serif" fill="currentColor">
+            dx
+          </text>
+          <rect x="27.2" y="4.2" width="7" height="7.6" rx="1.1" fill="none" stroke="currentColor" strokeWidth="1.35" />
         </svg>
       );
 

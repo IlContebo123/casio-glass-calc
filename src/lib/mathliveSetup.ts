@@ -28,13 +28,14 @@ export function ensureMathLiveConfigured(): void {
 }
 
 export function renderLatexMarkupSafe(latex: string): string {
+  const normalized = latex.replace(/\\Ans(?![a-zA-Z])/g, '\\mathrm{Ans}');
   try {
     ensureMathLiveConfigured();
     if (typeof MathLive.convertLatexToMarkup === 'function') {
-      return MathLive.convertLatexToMarkup(latex, { defaultMode: 'math' });
+      return MathLive.convertLatexToMarkup(normalized, { defaultMode: 'math' });
     }
   } catch {
     // Fallback below if running in stripped test DOM
   }
-  return latex;
+  return normalized;
 }

@@ -31,17 +31,18 @@ export interface MathFieldBridge {
   moveToStart: () => void;
   moveToEnd: () => void;
   setValue: (latex: string) => void;
+  reset?: () => void;
   getValue: () => string;
   focus: () => void;
 }
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
-export type GlassSkin = 'aqua' | 'frost' | 'obsidian';
+export type GlassSkin = 'aqua' | 'frost';
 
 export type ActiveOverlay =
   | null
   | { kind: 'MODE' }
-  | { kind: 'SETUP'; page: 1 | 2; sub?: 'Fix' | 'Sci' | 'Norm' | 'Frac' | 'StatFreq' | 'Screen' }
+  | { kind: 'SETUP'; page: 1 | 2; sub?: 'Fix' | 'Sci' | 'Norm' | 'Frac' | 'StatFreq' }
   | { kind: 'CLR'; confirmTarget?: 1 | 2 | 3 }
   | { kind: 'STAT_MENU'; sub?: 'Sum' | 'Var' | 'Reg' | 'Distr' | 'MinMax' }
   | { kind: 'DRG' };
@@ -148,7 +149,6 @@ interface StoredPrefs {
   showHints: boolean;
   copyMode: CopyPayloadMode;
   compact: boolean;
-  edgeToEdge: boolean;
 }
 
 function loadPrefs(): StoredPrefs {
@@ -158,12 +158,11 @@ function loadPrefs(): StoredPrefs {
     showHints: false,
     copyMode: 'equation',
     compact: false,
-    edgeToEdge: false,
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.prefs);
     if (!raw) return defaults;
-    const p = JSON.parse(raw) as Partial<StoredPrefs & { theme?: 'light' | 'dark' }>;
+    const p = JSON.parse(raw) as Partial<StoredPrefs & { theme?: 'light' | 'dark'; skin?: string }>;
     const themeMode: ThemeMode =
       p.themeMode === 'light' || p.themeMode === 'dark' || p.themeMode === 'auto'
         ? p.themeMode
@@ -172,15 +171,13 @@ function loadPrefs(): StoredPrefs {
           : p.theme === 'light'
             ? 'light'
             : 'auto';
-    const skin: GlassSkin =
-      p.skin === 'aqua' || p.skin === 'frost' || p.skin === 'obsidian' ? p.skin : 'aqua';
+    const skin: GlassSkin = p.skin === 'frost' ? 'frost' : 'aqua';
     return {
       themeMode,
       skin,
       showHints: Boolean(p.showHints),
       copyMode: p.copyMode === 'result' ? 'result' : 'equation',
       compact: Boolean(p.compact),
-      edgeToEdge: Boolean(p.edgeToEdge),
     };
   } catch {
     return defaults;
@@ -204,6 +201,7 @@ export function useCalculator() {
   const [setup, setSetup] = useState<SetupState>(() => loadSetup());
   const [memory, setMemory] = useState<MemoryState>(() => loadMemory());
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+  const [historyIndex, setHistoryIndex] = useState<number | null>(null);
 
   const [exprLatex, setExprLatex] = useState<string>('');
   const [lastEvalLatex, setLastEvalLatex] = useState<string>('');
@@ -263,20 +261,13 @@ export function useCalculator() {
   const [showHints, setShowHints] = useState<boolean>(initialPrefs.current.showHints);
   const [copyMode, setCopyMode] = useState<CopyPayloadMode>(initialPrefs.current.copyMode);
   const [compact, setCompact] = useState<boolean>(initialPrefs.current.compact);
-  const [edgeToEdge, setEdgeToEdge] = useState<boolean>(initialPrefs.current.edgeToEdge);
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
   const editorRef = useRef<MathFieldBridge | null>(null);
 
   const resolvedTheme: 'light' | 'dark' =
-    skin === 'obsidian'
-      ? 'dark'
-      : themeMode === 'auto'
-        ? systemPrefersDark
-          ? 'dark'
-          : 'light'
-        : themeMode;
+    themeMode === 'auto' ? (systemPrefersDark ? 'dark' : 'light') : themeMode;
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -319,12 +310,12 @@ export function useCalculator() {
     try {
       localStorage.setItem(
         STORAGE_KEYS.prefs,
-        JSON.stringify({ themeMode, skin, showHints, copyMode, compact, edgeToEdge }),
+        JSON.stringify({ themeMode, skin, showHints, copyMode, compact }),
       );
     } catch {
       // ignore
     }
-  }, [themeMode, skin, showHints, copyMode, compact, edgeToEdge]);
+  }, [themeMode, skin, showHints, copyMode, compact]);
 
   const showNotice = useCallback((msg: string) => {
     setStatusNotice(msg);
@@ -342,11 +333,16 @@ export function useCalculator() {
     setEvalResult(null);
     setEngShift(0);
     setJustEvaluated(false);
+    setHistoryIndex(null);
   }, []);
 
   const setFieldContent = useCallback((latex: string) => {
     setExprLatex(latex);
-    editorRef.current?.setValue(latex);
+    if (latex === '' && editorRef.current?.reset) {
+      editorRef.current.reset();
+    } else {
+      editorRef.current?.setValue?.(latex);
+    }
   }, []);
 
   const onUserFieldEdit = useCallback(
@@ -356,6 +352,7 @@ export function useCalculator() {
         setEvalResult(null);
         setEngShift(0);
         setJustEvaluated(false);
+        setHistoryIndex(null);
       }
     },
     [justEvaluated],
@@ -366,19 +363,23 @@ export function useCalculator() {
       if (behavior === 'chainAns') {
         clearStaleResult();
         if (editorRef.current) {
-          editorRef.current.setValue('\\text{Ans}');
-          editorRef.current.moveToEnd();
-          editorRef.current.insert(latex, { focus: true });
+          editorRef.current.setValue?.('\\Ans');
+          editorRef.current.moveToEnd?.();
+          editorRef.current.insert?.(latex, { focus: true });
         } else {
-          setExprLatex(`\\text{Ans}${latex}`);
+          setExprLatex(`\\Ans${latex}`);
         }
         return;
       }
       if (behavior === 'replace') {
         clearStaleResult();
         if (editorRef.current) {
-          editorRef.current.setValue('');
-          editorRef.current.insert(latex, { focus: true });
+          if (editorRef.current.reset) {
+            editorRef.current.reset();
+          } else {
+            editorRef.current.setValue?.('');
+          }
+          editorRef.current.insert?.(latex, { focus: true });
         } else {
           setExprLatex(latex);
         }
@@ -388,7 +389,7 @@ export function useCalculator() {
         clearStaleResult();
       }
       if (editorRef.current) {
-        editorRef.current.insert(latex, { focus: true });
+        editorRef.current.insert?.(latex, { focus: true });
       } else {
         setExprLatex((prev) => `${prev}${latex}`);
       }
@@ -404,7 +405,7 @@ export function useCalculator() {
   );
 
   const readCurrentLatex = useCallback((): string => {
-    const bridgeVal = editorRef.current?.getValue();
+    const bridgeVal = editorRef.current?.getValue?.();
     return bridgeVal !== undefined && bridgeVal !== '' ? bridgeVal : exprLatex;
   }, [exprLatex]);
 
@@ -433,11 +434,51 @@ export function useCalculator() {
         decimalPlain: res.decimalPlain,
         exactLatex: res.exactLatex,
         exactPlain: res.exactPlain,
+        mixedLatex: res.mixedLatex,
+        mixedPlain: res.mixedPlain,
+        decimalValue: res.decimalValue.toString(),
+        defaultDisplay: dispMode,
         timestamp: Date.now(),
       };
       setHistory((prev) => [entry, ...prev].slice(0, 60));
     },
     [],
+  );
+
+  const loadHistoryEntryAtIndex = useCallback(
+    (idx: number) => {
+      const entry = history[idx];
+      if (!entry) return;
+      let decVal = new Decimal(0);
+      try {
+        decVal = new Decimal(entry.decimalValue ?? entry.decimalPlain);
+      } catch {
+        decVal = new Decimal(0);
+      }
+      const dispMode: 'exact' | 'mixed' | 'decimal' =
+        entry.defaultDisplay ??
+        (entry.exactLatex && entry.resultLatex === entry.exactLatex ? 'exact' : 'decimal');
+      const restored: EvalResult = {
+        exactLatex: entry.exactLatex,
+        mixedLatex: entry.mixedLatex ?? null,
+        exactPlain: entry.exactPlain,
+        mixedPlain: entry.mixedPlain ?? null,
+        decimalLatex: entry.decimalLatex,
+        decimalPlain: entry.decimalPlain,
+        lineLatex: entry.resultLatex,
+        decimalValue: decVal,
+        exactValue: null,
+        defaultDisplay: dispMode,
+      };
+      setFieldContent(entry.expressionLatex);
+      setLastEvalLatex(entry.expressionLatex);
+      setEvalResult(restored);
+      setDisplayMode(dispMode);
+      setEngShift(0);
+      setJustEvaluated(true);
+      setHistoryIndex(idx);
+    },
+    [history, setFieldContent],
   );
 
   const getActiveResultDisplay = useCallback((): { latex: string; plain: string } => {
@@ -561,6 +602,7 @@ export function useCalculator() {
         setDisplayMode(nextMode);
         setEngShift(0);
         setJustEvaluated(true);
+        setHistoryIndex(0);
 
         setMemory((prev) => ({
           ...prev,
@@ -802,8 +844,10 @@ export function useCalculator() {
         setFieldContent('');
         setEvalResult(null);
         setLastEvalLatex('');
+        setJustEvaluated(false);
         setPromptFlow(null);
         setHistory([]);
+        setHistoryIndex(null);
       }
       setOverlay(null);
       showNotice(target === 1 ? 'Setup Cleared' : target === 2 ? 'Memory Cleared' : 'All Reset');
@@ -867,24 +911,6 @@ export function useCalculator() {
           }
           return true;
         }
-        if (overlay.sub === 'Screen') {
-          if (digit === 1) {
-            setOverlay(null);
-            if (typeof document !== 'undefined') {
-              if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
-                void document.exitFullscreen().catch(() => {});
-              } else if (typeof document.documentElement.requestFullscreen === 'function') {
-                void document.documentElement.requestFullscreen().catch(() => {
-                  showNotice('Fullscreen unavailable in this view');
-                });
-              }
-            }
-          } else if (digit === 2) {
-            setEdgeToEdge((v) => !v);
-            setOverlay(null);
-          }
-          return true;
-        }
         if (overlay.page === 1) {
           if (digit === 1) {
             setSetup((s) => ({ ...s, ioMode: 'MthIO' }));
@@ -913,7 +939,6 @@ export function useCalculator() {
         // Page 2
         if (digit === 1) setOverlay({ kind: 'SETUP', page: 2, sub: 'Frac' });
         else if (digit === 3) setOverlay({ kind: 'SETUP', page: 2, sub: 'StatFreq' });
-        else if (digit === 4) setOverlay({ kind: 'SETUP', page: 2, sub: 'Screen' });
         return true;
       }
       if (overlay.kind === 'DRG') {
@@ -976,19 +1001,19 @@ export function useCalculator() {
           return true;
         }
         if (overlay.sub === 'Reg') {
-          if (digit === 1) insertStatToken('\\text{RegA}');
-          else if (digit === 2) insertStatToken('\\text{RegB}');
-          else if (digit === 3) insertStatToken(statState.type === 3 ? '\\text{RegC}' : 'r');
+          if (digit === 1) insertStatToken('\\mathrm{RegA}');
+          else if (digit === 2) insertStatToken('\\mathrm{RegB}');
+          else if (digit === 3) insertStatToken(statState.type === 3 ? '\\mathrm{RegC}' : 'r');
           else if (digit === 4) insertStatToken('\\hat{x}');
           else if (digit === 5) insertStatToken('\\hat{y}');
           return true;
         }
         if (overlay.sub === 'MinMax') {
-          if (digit === 1) insertStatToken('\\text{minX}');
-          else if (digit === 2) insertStatToken('\\text{maxX}');
-          else if (digit === 3 && statState.type === 1) insertStatToken('\\text{Q}_1');
-          else if (digit === 4 && statState.type === 1) insertStatToken('\\text{Med}');
-          else if (digit === 5 && statState.type === 1) insertStatToken('\\text{Q}_3');
+          if (digit === 1) insertStatToken('\\mathrm{minX}');
+          else if (digit === 2) insertStatToken('\\mathrm{maxX}');
+          else if (digit === 3 && statState.type === 1) insertStatToken('\\mathrm{Q}_1');
+          else if (digit === 4 && statState.type === 1) insertStatToken('\\mathrm{Med}');
+          else if (digit === 5 && statState.type === 1) insertStatToken('\\mathrm{Q}_3');
           return true;
         }
       }
@@ -1048,6 +1073,7 @@ export function useCalculator() {
         );
         setDisplayMode(exactTxt?.exactLatex ? 'exact' : 'decimal');
         setJustEvaluated(true);
+        setHistoryIndex(null);
       } else {
         insertIntoField(varName);
       }
@@ -1424,23 +1450,27 @@ export function useCalculator() {
       // COMP / STAT calc standard keypad actions
       if (keyId === 'LEFT' || keyId === 'RIGHT' || keyId === 'UP' || keyId === 'DOWN') {
         const dirMap = { LEFT: 'left', RIGHT: 'right', UP: 'up', DOWN: 'down' } as const;
-        if (justEvaluated) {
-          if (keyId === 'LEFT') {
-            clearStaleResult();
-            editorRef.current?.moveToEnd();
-          } else if (keyId === 'RIGHT') {
-            clearStaleResult();
-            editorRef.current?.moveToStart();
-          } else if (keyId === 'UP' && history.length > 0) {
-            const h = history[0];
-            clearStaleResult();
-            setFieldContent(h.expressionLatex);
-            editorRef.current?.focus();
+        if (
+          (keyId === 'UP' || keyId === 'DOWN') &&
+          (mode === 'COMP' || (mode === 'STAT' && statState.screen === 'calc')) &&
+          (justEvaluated || readCurrentLatex().trim() === '') &&
+          history.length > 0
+        ) {
+          if (keyId === 'UP') {
+            const nextIdx = historyIndex === null ? 0 : Math.min(historyIndex + 1, history.length - 1);
+            loadHistoryEntryAtIndex(nextIdx);
           } else {
-            editorRef.current?.moveCursor(dirMap[keyId]);
+            const nextIdx = historyIndex !== null ? Math.max(historyIndex - 1, 0) : 0;
+            loadHistoryEntryAtIndex(nextIdx);
           }
+        } else if (justEvaluated && keyId === 'LEFT') {
+          clearStaleResult();
+          editorRef.current?.moveToStart?.();
+        } else if (justEvaluated && keyId === 'RIGHT') {
+          clearStaleResult();
+          editorRef.current?.moveToEnd?.();
         } else {
-          editorRef.current?.moveCursor(dirMap[keyId]);
+          editorRef.current?.moveCursor?.(dirMap[keyId]);
         }
         clearModifiers();
         return;
@@ -1583,7 +1613,7 @@ export function useCalculator() {
 
       switch (keyId) {
         case '0':
-          applyKeyLatex(shift ? '\\text{Rnd}(' : '0', insertionBehavior);
+          applyKeyLatex(shift ? '\\operatorname{Rnd}(' : '0', insertionBehavior);
           break;
         case '1':
         case '2':
@@ -1597,8 +1627,8 @@ export function useCalculator() {
           applyKeyLatex(keyId, insertionBehavior);
           break;
         case 'DOT':
-          if (shift) applyKeyLatex('\\text{Ran\\#}', insertionBehavior);
-          else if (alpha) applyKeyLatex('\\text{RanInt\\#}(\\placeholder{},\\placeholder{})', insertionBehavior);
+          if (shift) applyKeyLatex('\\mathrm{Ran\\#}', insertionBehavior);
+          else if (alpha) applyKeyLatex('\\operatorname{RanInt\\#}(\\placeholder{},\\placeholder{})', insertionBehavior);
           else applyKeyLatex('.', insertionBehavior);
           break;
         case 'EXP10':
@@ -1607,13 +1637,13 @@ export function useCalculator() {
           else applyKeyLatex('\\times 10^{\\placeholder{}}', justEvaluated ? 'replace' : 'insert');
           break;
         case 'ANS':
-          applyKeyLatex('\\text{Ans}', insertionBehavior);
+          applyKeyLatex('\\Ans', insertionBehavior);
           break;
         case 'ADD':
-          applyKeyLatex(shift ? '\\text{Pol}(\\placeholder{},\\placeholder{})' : '+', insertionBehavior);
+          applyKeyLatex(shift ? '\\operatorname{Pol}(\\placeholder{},\\placeholder{})' : '+', insertionBehavior);
           break;
         case 'SUB':
-          applyKeyLatex(shift ? '\\text{Rec}(\\placeholder{},\\placeholder{})' : '-', insertionBehavior);
+          applyKeyLatex(shift ? '\\operatorname{Rec}(\\placeholder{},\\placeholder{})' : '-', insertionBehavior);
           break;
         case 'MUL':
           applyKeyLatex(shift ? '\\mathbf{P}' : '\\times ', insertionBehavior);
@@ -1625,7 +1655,7 @@ export function useCalculator() {
           applyKeyLatex(shift ? '\\%' : '(', insertionBehavior);
           break;
         case 'RPAREN':
-          applyKeyLatex(shift ? ',' : ')', justEvaluated ? 'insert' : 'insert');
+          applyKeyLatex(shift ? ',' : ')', insertionBehavior);
           break;
         case 'FRAC':
           applyKeyLatex(
@@ -1717,9 +1747,11 @@ export function useCalculator() {
       handleRecallVariable,
       handleStoreVariable,
       history,
+      historyIndex,
       hyp,
       justEvaluated,
       lastEvalLatex,
+      loadHistoryEntryAtIndex,
       memory,
       mode,
       overlay,
@@ -1764,7 +1796,7 @@ export function useCalculator() {
   }, []);
 
   const cycleSkin = useCallback(() => {
-    setSkin((s) => (s === 'aqua' ? 'frost' : s === 'frost' ? 'obsidian' : 'aqua'));
+    setSkin((s) => (s === 'aqua' ? 'frost' : 'aqua'));
   }, []);
 
   return {
@@ -1773,7 +1805,10 @@ export function useCalculator() {
     setSetup,
     memory,
     history,
-    clearHistory: () => setHistory([]),
+    clearHistory: () => {
+      setHistory([]);
+      setHistoryIndex(null);
+    },
     exprLatex,
     setExprLatex,
     onUserFieldEdit,
@@ -1807,8 +1842,6 @@ export function useCalculator() {
     cycleThemeMode,
     skin,
     cycleSkin,
-    edgeToEdge,
-    toggleEdgeToEdge: () => setEdgeToEdge((v) => !v),
     showHints,
     toggleHints: () => setShowHints((h) => !h),
     copyMode,

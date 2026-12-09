@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { GlassSkin, ThemeMode, useCalculator } from './state/useCalculator';
 import { MathDisplay } from './components/MathDisplay';
 import { Keypad } from './components/Keypad';
@@ -10,15 +10,13 @@ import {
 } from './lib/pwaUpdateStore';
 
 const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
-  aqua: { light: '#c9e2f2', dark: '#0c1826' },
-  frost: { light: '#dbe7f0', dark: '#0f1722' },
-  obsidian: { light: '#090d14', dark: '#090d14' },
+  aqua: { light: '#d4e8f6', dark: '#0b1623' },
+  frost: { light: '#dae6f0', dark: '#0e1621' },
 };
 
 const SKIN_LABELS: Record<GlassSkin, string> = {
   aqua: 'Aqua',
   frost: 'Frost',
-  obsidian: 'Obsidian',
 };
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -30,38 +28,22 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 export const App: React.FC = () => {
   const calc = useCalculator();
   const updateReady = usePwaUpdateReady();
-  const [wcoActive, setWcoActive] = useState<boolean>(() => {
-    if (typeof navigator === 'undefined') return false;
-    const nav = navigator as Navigator & { windowControlsOverlay?: { visible: boolean } };
-    return Boolean(nav.windowControlsOverlay?.visible);
-  });
 
   useEffect(() => {
+    const bgHex = THEME_COLORS[calc.skin][calc.resolvedTheme];
     document.documentElement.dataset.theme = calc.resolvedTheme;
     document.documentElement.dataset.skin = calc.skin;
+    document.documentElement.style.colorScheme = calc.resolvedTheme;
+    document.documentElement.style.backgroundColor = bgHex;
+    if (document.body) {
+      document.body.style.backgroundColor = bgHex;
+    }
 
     const metaColor = document.querySelector('meta[name="theme-color"]');
     if (metaColor) {
-      metaColor.setAttribute('content', THEME_COLORS[calc.skin][calc.resolvedTheme]);
+      metaColor.setAttribute('content', bgHex);
     }
   }, [calc.resolvedTheme, calc.skin]);
-
-  useEffect(() => {
-    if (typeof navigator === 'undefined') return;
-    const nav = navigator as Navigator & {
-      windowControlsOverlay?: {
-        visible: boolean;
-        addEventListener?: (type: string, cb: () => void) => void;
-        removeEventListener?: (type: string, cb: () => void) => void;
-      };
-    };
-    const wco = nav.windowControlsOverlay;
-    if (!wco) return;
-    const sync = () => setWcoActive(Boolean(wco.visible));
-    sync();
-    wco.addEventListener?.('geometrychange', sync);
-    return () => wco.removeEventListener?.('geometrychange', sync);
-  }, []);
 
   const keepFocus = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -69,20 +51,12 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`app-viewport theme-${calc.resolvedTheme} skin-${calc.skin} ${wcoActive ? 'is-wco' : ''} ${calc.edgeToEdge ? 'is-edge-to-edge' : ''}`}
+      className={`app-viewport theme-${calc.resolvedTheme} skin-${calc.skin}`}
       data-theme={calc.resolvedTheme}
       data-skin={calc.skin}
-      data-wco={wcoActive ? 'true' : 'false'}
     >
-      {/* Subtle luminous ambient light mesh behind translucent glass shell */}
-      <div className="ambient-mesh" aria-hidden="true">
-        <span className="mesh-orb orb-1" />
-        <span className="mesh-orb orb-2" />
-        <span className="mesh-orb orb-3" />
-      </div>
-
-      <main className={`calc-shell ${calc.compact ? 'is-compact' : ''} ${calc.edgeToEdge || wcoActive ? 'is-full-bleed' : ''}`}>
-        {/* Top Liquid Glass Utility Bar (also Window Controls Overlay title bar when installed) */}
+      <main className={`calc-shell ${calc.compact ? 'is-compact' : ''}`}>
+        {/* Top Utility Bar */}
         <header className="calc-header">
           <div className="brand-block">
             <h1 className="brand-title">fx-570ES PLUS</h1>
@@ -124,7 +98,7 @@ export const App: React.FC = () => {
               className="top-pill skin-pill"
               onMouseDown={keepFocus}
               onClick={calc.cycleSkin}
-              title="Switch Liquid Glass skin (Aqua Glass / Clean Frost / Obsidian)"
+              title="Switch Liquid Glass skin (Aqua / Frost)"
               aria-label={`Skin: ${SKIN_LABELS[calc.skin]}. Click to switch`}
             >
               {SKIN_LABELS[calc.skin]}
