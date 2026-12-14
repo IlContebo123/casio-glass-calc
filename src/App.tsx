@@ -81,7 +81,6 @@ export const App: React.FC = () => {
         <header className="calc-header">
           <div className="brand-block">
             <h1 className="brand-title">fx-570ES PLUS</h1>
-            <span className="brand-sub">Natural-V.P.A.M.</span>
           </div>
 
           <div className="header-controls">
