@@ -2,110 +2,360 @@
   --font-ui: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif;
   --font-mono: 'Cascadia Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
-  /* Default: Aqua Glass (Light) */
-  --bg-solid: #d4e8f6;
-  --bg-ambient: radial-gradient(ellipse at 50% 48%, #e6f4fd 0%, #d4e8f6 66%);
+  /* Default: Maximalist Frutiger Aero × Prismatic Liquid Glass (Aqua Light) */
+  --bg-solid: #dcebf7;
+  --bg-ambient:
+    radial-gradient(circle at 22% 16%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(circle at 82% 84%, rgba(155, 222, 255, 0.56) 0%, transparent 54%),
+    linear-gradient(155deg, #f1f8fe 0%, #dcebf7 52%, #c9dff3 100%);
 
-  --shell-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.7) 0%, rgba(226, 243, 254, 0.54) 100%);
-  --shell-border: rgba(255, 255, 255, 0.9);
+  --shell-bg: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(232, 246, 255, 0.58) 52%,
+    rgba(212, 236, 252, 0.72) 100%
+  );
+  --shell-border: rgba(255, 255, 255, 0.92);
   --shell-shadow:
-    0 22px 50px rgba(14, 52, 84, 0.16),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(148, 197, 226, 0.42);
-  --shell-blur: blur(26px) saturate(165%);
+    0 26px 56px -10px rgba(12, 52, 96, 0.22),
+    0 8px 20px -4px rgba(14, 116, 178, 0.12),
+    inset 0 2px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(125, 198, 242, 0.35);
+  --shell-blur: blur(26px) saturate(175%);
 
-  --lcd-bg: linear-gradient(180deg, rgba(226, 245, 248, 0.88) 0%, rgba(210, 238, 244, 0.93) 100%);
-  --lcd-border: rgba(255, 255, 255, 0.78);
+  --lcd-bg: linear-gradient(180deg, rgba(232, 248, 255, 0.9) 0%, rgba(212, 239, 250, 0.95) 100%);
+  --lcd-border: rgba(255, 255, 255, 0.88);
   --lcd-inner-shadow:
-    inset 0 2px 10px rgba(15, 48, 72, 0.11),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.65);
-  --lcd-ink: #0c1d2e;
-  --lcd-muted: #45627a;
+    inset 0 2.5px 10px rgba(12, 52, 88, 0.13),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.9),
+    0 1.5px 0 rgba(255, 255, 255, 0.85);
+  --lcd-ink: #07182b;
+  --lcd-muted: #3d5c78;
 
-  --text-primary: #0d1f30;
-  --text-secondary: #435c73;
+  --text-primary: #08192b;
+  --text-secondary: #3b5873;
 
-  --key-bg: linear-gradient(180deg, rgba(242, 250, 255, 0.9) 0%, rgba(212, 234, 249, 0.72) 55%, rgba(228, 243, 253, 0.86) 100%);
-  --key-num-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(235, 246, 254, 0.82) 58%, rgba(246, 251, 255, 0.92) 100%);
-  --key-ans-bg: linear-gradient(180deg, rgba(239, 249, 255, 0.92) 0%, rgba(208, 234, 250, 0.76) 56%, rgba(226, 243, 254, 0.88) 100%);
-  --key-mode-bg: linear-gradient(180deg, rgba(220, 243, 255, 0.9) 0%, rgba(186, 224, 246, 0.74) 58%, rgba(208, 236, 252, 0.86) 100%);
-  --key-shift-bg: linear-gradient(180deg, rgba(254, 243, 199, 0.92) 0%, rgba(252, 211, 77, 0.34) 56%, rgba(254, 233, 168, 0.58) 100%);
-  --key-alpha-bg: linear-gradient(180deg, rgba(255, 228, 234, 0.92) 0%, rgba(251, 113, 133, 0.24) 56%, rgba(254, 205, 215, 0.5) 100%);
-  --key-action-bg: linear-gradient(180deg, rgba(244, 63, 94, 0.94) 0%, rgba(214, 24, 70, 0.88) 58%, rgba(225, 40, 86, 0.94) 100%);
+  --aqua-crescent-top: rgba(255, 255, 255, 0.94);
+  --aqua-crescent-mid: rgba(255, 255, 255, 0.42);
+  --aqua-prism-rim: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 255, 255, 0.98) 0deg,
+    rgba(198, 240, 255, 0.9) 34deg,
+    rgba(120, 198, 242, 0.56) 76deg,
+    rgba(56, 212, 250, 0.86) 114deg,
+    rgba(255, 255, 255, 0.98) 136deg,
+    rgba(251, 191, 36, 0.86) 154deg,
+    rgba(192, 132, 252, 0.72) 174deg,
+    rgba(165, 224, 252, 0.78) 204deg,
+    rgba(244, 114, 182, 0.62) 226deg,
+    rgba(56, 189, 248, 0.62) 256deg,
+    rgba(255, 255, 255, 0.96) 294deg,
+    rgba(253, 214, 130, 0.72) 318deg,
+    rgba(186, 236, 255, 0.94) 340deg,
+    rgba(255, 255, 255, 0.98) 360deg
+  );
+  --aqua-prism-action: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 244, 246, 0.96) 0deg,
+    rgba(255, 168, 132, 0.82) 36deg,
+    rgba(180, 20, 56, 0.56) 80deg,
+    rgba(255, 146, 98, 0.92) 122deg,
+    rgba(255, 248, 240, 0.98) 148deg,
+    rgba(251, 191, 36, 0.88) 172deg,
+    rgba(244, 63, 94, 0.7) 216deg,
+    rgba(166, 16, 48, 0.54) 262deg,
+    rgba(255, 198, 210, 0.9) 304deg,
+    rgba(255, 250, 250, 0.98) 334deg,
+    rgba(255, 244, 246, 0.96) 360deg
+  );
+  --aqua-prism-equals: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(240, 255, 248, 0.96) 0deg,
+    rgba(110, 242, 182, 0.86) 36deg,
+    rgba(6, 118, 82, 0.56) 80deg,
+    rgba(74, 246, 174, 0.92) 122deg,
+    rgba(244, 255, 250, 0.98) 148deg,
+    rgba(56, 218, 246, 0.86) 172deg,
+    rgba(16, 185, 129, 0.7) 216deg,
+    rgba(5, 112, 78, 0.54) 262deg,
+    rgba(176, 252, 216, 0.9) 304deg,
+    rgba(248, 255, 252, 0.98) 334deg,
+    rgba(240, 255, 248, 0.96) 360deg
+  );
+  --aqua-prism-shift: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 252, 236, 0.98) 0deg,
+    rgba(253, 224, 110, 0.88) 36deg,
+    rgba(180, 96, 12, 0.48) 80deg,
+    rgba(254, 234, 138, 0.94) 126deg,
+    rgba(255, 255, 255, 0.98) 152deg,
+    rgba(251, 146, 60, 0.84) 178deg,
+    rgba(245, 158, 11, 0.62) 220deg,
+    rgba(168, 86, 10, 0.46) 262deg,
+    rgba(254, 240, 178, 0.92) 308deg,
+    rgba(255, 255, 255, 0.98) 336deg,
+    rgba(255, 252, 236, 0.98) 360deg
+  );
+  --aqua-prism-alpha: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 244, 248, 0.98) 0deg,
+    rgba(253, 164, 198, 0.88) 36deg,
+    rgba(174, 24, 68, 0.48) 80deg,
+    rgba(253, 178, 206, 0.92) 126deg,
+    rgba(255, 255, 255, 0.98) 152deg,
+    rgba(217, 118, 246, 0.78) 178deg,
+    rgba(244, 63, 94, 0.62) 220deg,
+    rgba(166, 22, 64, 0.46) 262deg,
+    rgba(254, 205, 222, 0.92) 308deg,
+    rgba(255, 255, 255, 0.98) 336deg,
+    rgba(255, 244, 248, 0.98) 360deg
+  );
+
+  --key-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 255, 255, 0.82) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(124, 226, 255, 0.88) 0%, rgba(168, 236, 255, 0.36) 44%, transparent 74%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0) 54%, rgba(56, 152, 214, 0.24) 100%),
+    linear-gradient(180deg, rgba(245, 251, 255, 0.96) 0%, rgba(198, 230, 252, 0.74) 52%, rgba(214, 242, 255, 0.88) 100%);
+  --key-num-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 255, 255, 0.88) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(148, 234, 255, 0.86) 0%, rgba(206, 244, 255, 0.36) 44%, transparent 74%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.14) 54%, rgba(74, 162, 222, 0.2) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(226, 243, 255, 0.8) 54%, rgba(236, 249, 255, 0.92) 100%);
+  --key-ans-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 255, 255, 0.84) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(92, 218, 255, 0.9) 0%, rgba(148, 232, 255, 0.38) 44%, transparent 74%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0) 54%, rgba(32, 138, 206, 0.28) 100%),
+    linear-gradient(180deg, rgba(236, 248, 255, 0.96) 0%, rgba(176, 222, 250, 0.76) 52%, rgba(196, 236, 255, 0.9) 100%);
+  --key-mode-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 255, 255, 0.84) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(86, 216, 255, 0.92) 0%, rgba(140, 228, 255, 0.4) 44%, transparent 74%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0) 54%, rgba(24, 132, 204, 0.3) 100%),
+    linear-gradient(180deg, rgba(224, 244, 255, 0.96) 0%, rgba(162, 214, 248, 0.78) 52%, rgba(188, 232, 255, 0.9) 100%);
+  --key-shift-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 255, 255, 0.84) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(253, 224, 71, 0.9) 0%, rgba(252, 211, 77, 0.4) 46%, transparent 74%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 250, 220, 0.1) 54%, rgba(217, 119, 6, 0.28) 100%),
+    linear-gradient(180deg, rgba(255, 248, 210, 0.96) 0%, rgba(252, 211, 77, 0.56) 52%, rgba(254, 235, 148, 0.86) 100%);
+  --key-alpha-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 255, 255, 0.82) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(253, 164, 198, 0.88) 0%, rgba(251, 113, 148, 0.36) 46%, transparent 74%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 238, 244, 0.1) 54%, rgba(214, 40, 88, 0.26) 100%),
+    linear-gradient(180deg, rgba(255, 234, 241, 0.96) 0%, rgba(253, 164, 190, 0.48) 52%, rgba(254, 206, 222, 0.84) 100%);
+  --key-action-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 242, 232, 0.72) 0%, transparent 100%),
+    radial-gradient(94% 60% at 50% 100%, rgba(255, 146, 94, 0.94) 0%, rgba(251, 113, 133, 0.42) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 50%, rgba(154, 12, 42, 0.46) 100%),
+    linear-gradient(180deg, rgba(252, 82, 112, 0.96) 0%, rgba(216, 22, 66, 0.92) 52%, rgba(235, 48, 78, 0.94) 100%);
   --key-action-ink: #ffffff;
-  --key-equals-bg: linear-gradient(180deg, rgba(20, 184, 166, 0.94) 0%, rgba(13, 136, 146, 0.9) 58%, rgba(15, 162, 168, 0.94) 100%);
+  --key-equals-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(240, 255, 248, 0.72) 0%, transparent 100%),
+    radial-gradient(94% 60% at 50% 100%, rgba(94, 246, 174, 0.94) 0%, rgba(52, 211, 153, 0.42) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 50%, rgba(4, 102, 70, 0.46) 100%),
+    linear-gradient(180deg, rgba(28, 204, 144, 0.96) 0%, rgba(5, 138, 96, 0.92) 52%, rgba(16, 174, 122, 0.94) 100%);
   --key-equals-ink: #ffffff;
 
-  --key-dome-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.38) 62%, rgba(255, 255, 255, 0) 100%);
+  --key-dome-sheen: radial-gradient(120% 100% at 48% 8%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.42) 48%, transparent 96%);
   --key-dome-opacity: 1;
   --key-dome-active-opacity: 1;
-  --key-press-glow: rgba(56, 189, 248, 0.34);
+  --key-press-glow: rgba(56, 212, 252, 0.48);
 
-  --key-border: rgba(255, 255, 255, 0.86);
-  --key-outer-ring: rgba(100, 148, 184, 0.25);
-  --key-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.98), inset 0 -1.5px 2.5px rgba(125, 192, 232, 0.24);
-  --key-shadow: 0 3px 8px rgba(14, 48, 80, 0.11), 0 1px 2px rgba(14, 48, 80, 0.08);
-  --key-flat-hover: rgba(255, 255, 255, 0.95);
+  --key-border: rgba(255, 255, 255, 0.92);
+  --key-outer-ring: rgba(68, 152, 208, 0.24);
+  --key-highlight:
+    inset 0 2px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(92, 212, 248, 0.36),
+    inset 1.5px 0 3px rgba(186, 236, 255, 0.54),
+    inset -1.5px 0 3px rgba(251, 206, 136, 0.28);
+  --key-shadow:
+    0 6px 13px -2px rgba(14, 116, 178, 0.22),
+    0 2px 4px rgba(14, 52, 92, 0.12),
+    3px 4px 8px -3px rgba(251, 191, 36, 0.16);
+  --key-flat-hover: rgba(255, 255, 255, 0.96);
 
-  --legend-shift: #9a4e05;
+  --legend-shift: #964500;
   --legend-alpha: #be123c;
-  --accent-cyan: #0e7490;
-  --accent-cyan-soft: rgba(14, 116, 144, 0.14);
+  --accent-cyan: #0369a1;
+  --accent-cyan-soft: rgba(2, 132, 199, 0.15);
 
-  --drawer-bg: rgba(242, 249, 254, 0.95);
+  --drawer-bg: rgba(242, 250, 255, 0.94);
 }
 
-/* Aqua Glass (Dark) */
+/* Maximalist Frutiger Aero × Prismatic Liquid Glass (Aqua Dark) */
 [data-skin='aqua'][data-theme='dark'],
 .skin-aqua.theme-dark {
-  --bg-solid: #0b1623;
-  --bg-ambient: radial-gradient(ellipse at 50% 48%, #13273d 0%, #0b1623 66%);
+  --bg-solid: #061326;
+  --bg-ambient:
+    radial-gradient(circle at 22% 16%, rgba(28, 92, 168, 0.54) 0%, transparent 50%),
+    radial-gradient(circle at 80% 84%, rgba(14, 124, 178, 0.34) 0%, transparent 54%),
+    linear-gradient(160deg, #0c2342 0%, #061326 54%, #030a16 100%);
 
-  --shell-bg: linear-gradient(165deg, rgba(23, 39, 57, 0.8) 0%, rgba(13, 24, 37, 0.86) 100%);
-  --shell-border: rgba(186, 230, 253, 0.22);
+  --shell-bg: linear-gradient(
+    162deg,
+    rgba(22, 54, 96, 0.78) 0%,
+    rgba(10, 27, 52, 0.86) 54%,
+    rgba(6, 18, 36, 0.92) 100%
+  );
+  --shell-border: rgba(147, 214, 255, 0.28);
   --shell-shadow:
-    0 24px 54px rgba(0, 0, 0, 0.54),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(56, 189, 248, 0.14);
+    0 28px 60px -8px rgba(0, 6, 18, 0.72),
+    0 10px 26px -6px rgba(14, 165, 233, 0.22),
+    inset 0 1.5px 1px rgba(216, 244, 255, 0.34),
+    inset 0 -2px 5px rgba(34, 211, 238, 0.18);
 
-  --lcd-bg: linear-gradient(180deg, rgba(13, 27, 41, 0.9) 0%, rgba(9, 20, 32, 0.94) 100%);
-  --lcd-border: rgba(125, 211, 252, 0.24);
-  --lcd-inner-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --lcd-ink: #eaf5fc;
-  --lcd-muted: #93b4cc;
+  --lcd-bg: linear-gradient(180deg, rgba(7, 21, 40, 0.9) 0%, rgba(4, 14, 28, 0.95) 100%);
+  --lcd-border: rgba(125, 211, 252, 0.32);
+  --lcd-inner-shadow:
+    inset 0 2.5px 14px rgba(0, 4, 12, 0.66),
+    inset 0 -1.5px 4px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --lcd-ink: #eef8ff;
+  --lcd-muted: #8cb4d6;
 
-  --text-primary: #f1f7fb;
-  --text-secondary: #9bb4c9;
+  --text-primary: #f2f9ff;
+  --text-secondary: #96bad8;
 
-  --key-bg: linear-gradient(180deg, rgba(58, 76, 98, 0.74) 0%, rgba(28, 42, 60, 0.86) 56%, rgba(40, 58, 80, 0.8) 100%);
-  --key-num-bg: linear-gradient(180deg, rgba(72, 94, 120, 0.8) 0%, rgba(36, 53, 75, 0.9) 56%, rgba(50, 72, 98, 0.84) 100%);
-  --key-ans-bg: linear-gradient(180deg, rgba(64, 86, 110, 0.78) 0%, rgba(32, 48, 68, 0.88) 56%, rgba(45, 65, 90, 0.82) 100%);
-  --key-mode-bg: linear-gradient(180deg, rgba(44, 78, 106, 0.8) 0%, rgba(20, 45, 67, 0.9) 56%, rgba(30, 62, 88, 0.84) 100%);
-  --key-shift-bg: linear-gradient(180deg, rgba(161, 98, 17, 0.44) 0%, rgba(92, 54, 12, 0.64) 56%, rgba(126, 76, 16, 0.52) 100%);
-  --key-alpha-bg: linear-gradient(180deg, rgba(159, 34, 66, 0.44) 0%, rgba(88, 18, 38, 0.66) 56%, rgba(122, 24, 52, 0.54) 100%);
-  --key-action-bg: linear-gradient(180deg, rgba(225, 56, 90, 0.88) 0%, rgba(159, 18, 57, 0.92) 58%, rgba(190, 32, 72, 0.9) 100%);
-  --key-action-ink: #fff1f2;
-  --key-equals-bg: linear-gradient(180deg, rgba(34, 182, 198, 0.9) 0%, rgba(12, 118, 134, 0.94) 58%, rgba(20, 148, 164, 0.92) 100%);
-  --key-equals-ink: #f8fafc;
+  --aqua-crescent-top: rgba(255, 255, 255, 0.56);
+  --aqua-crescent-mid: rgba(165, 232, 255, 0.18);
+  --aqua-prism-rim: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(224, 248, 255, 0.92) 0deg,
+    rgba(56, 216, 255, 0.72) 34deg,
+    rgba(56, 142, 216, 0.28) 76deg,
+    rgba(34, 211, 238, 0.84) 114deg,
+    rgba(255, 255, 255, 0.96) 136deg,
+    rgba(251, 191, 36, 0.78) 154deg,
+    rgba(192, 132, 252, 0.72) 174deg,
+    rgba(56, 189, 248, 0.56) 204deg,
+    rgba(244, 114, 182, 0.62) 226deg,
+    rgba(30, 108, 178, 0.34) 256deg,
+    rgba(224, 248, 255, 0.88) 294deg,
+    rgba(253, 214, 130, 0.66) 318deg,
+    rgba(125, 224, 255, 0.88) 340deg,
+    rgba(224, 248, 255, 0.92) 360deg
+  );
+  --aqua-prism-action: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 226, 232, 0.92) 0deg,
+    rgba(255, 132, 102, 0.76) 36deg,
+    rgba(159, 18, 57, 0.42) 80deg,
+    rgba(255, 138, 92, 0.9) 122deg,
+    rgba(255, 245, 236, 0.96) 148deg,
+    rgba(251, 191, 36, 0.82) 172deg,
+    rgba(244, 63, 94, 0.68) 216deg,
+    rgba(136, 14, 46, 0.44) 262deg,
+    rgba(253, 164, 175, 0.84) 304deg,
+    rgba(255, 240, 242, 0.95) 334deg,
+    rgba(255, 226, 232, 0.92) 360deg
+  );
+  --aqua-prism-equals: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(220, 255, 238, 0.92) 0deg,
+    rgba(52, 238, 164, 0.78) 36deg,
+    rgba(6, 95, 70, 0.44) 80deg,
+    rgba(74, 246, 174, 0.9) 122deg,
+    rgba(242, 255, 248, 0.96) 148deg,
+    rgba(34, 211, 238, 0.84) 172deg,
+    rgba(16, 185, 129, 0.68) 216deg,
+    rgba(4, 78, 56, 0.44) 262deg,
+    rgba(134, 246, 196, 0.84) 304deg,
+    rgba(240, 255, 248, 0.95) 334deg,
+    rgba(220, 255, 238, 0.92) 360deg
+  );
+  --aqua-prism-shift: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 244, 206, 0.94) 0deg,
+    rgba(251, 191, 36, 0.76) 36deg,
+    rgba(146, 78, 10, 0.4) 80deg,
+    rgba(253, 224, 110, 0.9) 126deg,
+    rgba(255, 252, 236, 0.96) 152deg,
+    rgba(251, 146, 60, 0.8) 178deg,
+    rgba(245, 158, 11, 0.6) 220deg,
+    rgba(130, 68, 8, 0.4) 262deg,
+    rgba(254, 226, 138, 0.84) 308deg,
+    rgba(255, 250, 228, 0.95) 336deg,
+    rgba(255, 244, 206, 0.94) 360deg
+  );
+  --aqua-prism-alpha: conic-gradient(
+    from var(--aqua-active-shift, 0deg) at 50% 50%,
+    rgba(255, 230, 238, 0.94) 0deg,
+    rgba(251, 113, 148, 0.76) 36deg,
+    rgba(136, 18, 52, 0.42) 80deg,
+    rgba(253, 164, 194, 0.9) 126deg,
+    rgba(255, 244, 248, 0.96) 152deg,
+    rgba(217, 118, 246, 0.76) 178deg,
+    rgba(244, 63, 94, 0.6) 220deg,
+    rgba(128, 16, 48, 0.42) 262deg,
+    rgba(254, 188, 210, 0.84) 308deg,
+    rgba(255, 240, 246, 0.95) 336deg,
+    rgba(255, 230, 238, 0.94) 360deg
+  );
 
-  --key-dome-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 62%, rgba(255, 255, 255, 0) 100%);
-  --key-dome-opacity: 0.95;
+  --key-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(210, 244, 255, 0.34) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(38, 198, 246, 0.44) 0%, rgba(24, 128, 198, 0.22) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 54%, rgba(4, 14, 30, 0.56) 100%),
+    linear-gradient(180deg, rgba(64, 118, 178, 0.48) 0%, rgba(15, 36, 66, 0.88) 54%, rgba(22, 62, 108, 0.78) 100%);
+  --key-num-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(224, 248, 255, 0.4) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(56, 216, 255, 0.5) 0%, rgba(36, 144, 212, 0.24) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.04) 54%, rgba(4, 14, 30, 0.5) 100%),
+    linear-gradient(180deg, rgba(84, 144, 206, 0.54) 0%, rgba(20, 46, 82, 0.86) 54%, rgba(32, 78, 128, 0.78) 100%);
+  --key-ans-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(210, 244, 255, 0.36) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(56, 224, 255, 0.54) 0%, rgba(26, 142, 214, 0.26) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 54%, rgba(4, 14, 30, 0.54) 100%),
+    linear-gradient(180deg, rgba(54, 124, 194, 0.5) 0%, rgba(14, 42, 78, 0.88) 54%, rgba(22, 74, 126, 0.8) 100%);
+  --key-mode-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(210, 244, 255, 0.36) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(56, 224, 255, 0.54) 0%, rgba(20, 134, 204, 0.26) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 54%, rgba(4, 14, 30, 0.54) 100%),
+    linear-gradient(180deg, rgba(38, 126, 196, 0.52) 0%, rgba(12, 46, 84, 0.88) 54%, rgba(20, 80, 136, 0.8) 100%);
+  --key-shift-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 248, 210, 0.34) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(251, 191, 36, 0.54) 0%, rgba(217, 119, 6, 0.24) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 54%, rgba(24, 12, 2, 0.54) 100%),
+    linear-gradient(180deg, rgba(204, 128, 18, 0.48) 0%, rgba(74, 40, 8, 0.86) 54%, rgba(118, 66, 14, 0.78) 100%);
+  --key-alpha-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 232, 242, 0.34) 0%, transparent 100%),
+    radial-gradient(92% 58% at 50% 100%, rgba(251, 113, 148, 0.52) 0%, rgba(190, 24, 72, 0.24) 48%, transparent 76%),
+    radial-gradient(ellipse at 50% 48%, transparent 54%, rgba(24, 4, 12, 0.54) 100%),
+    linear-gradient(180deg, rgba(196, 40, 88, 0.48) 0%, rgba(74, 14, 36, 0.86) 54%, rgba(118, 22, 54, 0.78) 100%);
+  --key-action-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(255, 228, 218, 0.44) 0%, transparent 100%),
+    radial-gradient(94% 60% at 50% 100%, rgba(255, 124, 88, 0.8) 0%, rgba(244, 63, 94, 0.36) 50%, transparent 78%),
+    radial-gradient(ellipse at 50% 48%, transparent 50%, rgba(68, 4, 18, 0.58) 100%),
+    linear-gradient(180deg, rgba(235, 58, 92, 0.9) 0%, rgba(154, 14, 52, 0.94) 54%, rgba(192, 28, 68, 0.9) 100%);
+  --key-action-ink: #fff5f7;
+  --key-equals-bg:
+    radial-gradient(24% 20% at 84% 82%, rgba(220, 255, 240, 0.44) 0%, transparent 100%),
+    radial-gradient(94% 60% at 50% 100%, rgba(52, 238, 164, 0.78) 0%, rgba(16, 185, 129, 0.36) 50%, transparent 78%),
+    radial-gradient(ellipse at 50% 48%, transparent 50%, rgba(2, 44, 30, 0.58) 100%),
+    linear-gradient(180deg, rgba(22, 184, 128, 0.9) 0%, rgba(4, 108, 76, 0.94) 54%, rgba(10, 148, 104, 0.9) 100%);
+  --key-equals-ink: #f0fdf7;
+
+  --key-dome-sheen: radial-gradient(120% 100% at 48% 8%, rgba(255, 255, 255, 0.56) 0%, rgba(165, 232, 255, 0.18) 48%, transparent 96%);
+  --key-dome-opacity: 1;
   --key-dome-active-opacity: 1;
-  --key-press-glow: rgba(56, 189, 248, 0.36);
+  --key-press-glow: rgba(56, 216, 255, 0.46);
 
-  --key-border: rgba(186, 230, 253, 0.24);
-  --key-outer-ring: rgba(0, 0, 0, 0.38);
-  --key-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.3), inset 0 -1.5px 2.5px rgba(56, 189, 248, 0.12);
-  --key-shadow: 0 3px 9px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --key-flat-hover: rgba(54, 80, 108, 0.9);
+  --key-border: rgba(147, 214, 255, 0.34);
+  --key-outer-ring: rgba(2, 8, 20, 0.45);
+  --key-highlight:
+    inset 0 1.5px 1px rgba(224, 248, 255, 0.46),
+    inset 0 -3px 6px rgba(34, 211, 238, 0.24),
+    inset 1.5px 0 3px rgba(125, 211, 252, 0.22),
+    inset -1.5px 0 3px rgba(251, 191, 36, 0.16);
+  --key-shadow:
+    0 7px 16px -3px rgba(0, 6, 18, 0.62),
+    0 3px 9px -2px rgba(14, 165, 233, 0.24);
+  --key-flat-hover: rgba(42, 84, 134, 0.9);
 
   --legend-shift: #fbbf24;
   --legend-alpha: #fb7185;
   --accent-cyan: #38bdf8;
   --accent-cyan-soft: rgba(56, 189, 248, 0.18);
 
-  --drawer-bg: rgba(16, 28, 42, 0.95);
+  --drawer-bg: rgba(8, 22, 42, 0.95);
 }
 
 /* Optical Liquid Glass (Light — ultra-clear pearlescent crystal lenses) */
@@ -1994,6 +2244,486 @@ body,
 [data-skin='liquid'][data-theme='light'] .lcd-menu-item.selected,
 .skin-liquid.theme-light .lcd-menu-item.selected {
   border-color: rgba(13, 103, 161, 0.56);
+}
+
+/* ==========================================================================
+   Maximalist Frutiger Aero × Prismatic Liquid Glass (Scoped to [data-skin='aqua'])
+   ========================================================================== */
+@property --aqua-active-shift {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+[data-skin='aqua'] .calc-shell {
+  border-color: transparent;
+}
+
+[data-skin='aqua'] .calc-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(46% 32% at 14% 6%, rgba(255, 255, 255, 0.56) 0%, transparent 72%),
+    radial-gradient(42% 30% at 88% 94%, rgba(56, 212, 255, 0.18) 0%, transparent 74%),
+    radial-gradient(36% 24% at 92% 10%, rgba(251, 191, 36, 0.12) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-skin='aqua'][data-theme='dark'] .calc-shell::before,
+.skin-aqua.theme-dark .calc-shell::before {
+  background:
+    radial-gradient(46% 32% at 14% 6%, rgba(165, 232, 255, 0.2) 0%, transparent 72%),
+    radial-gradient(42% 30% at 88% 94%, rgba(34, 211, 238, 0.16) 0%, transparent 74%),
+    radial-gradient(36% 24% at 92% 10%, rgba(192, 132, 252, 0.12) 0%, transparent 72%);
+}
+
+[data-skin='aqua'] .calc-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2.1px;
+  border-radius: inherit;
+  background: var(--aqua-prism-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-skin='aqua'] .calc-header,
+[data-skin='aqua'] .lcd-shell,
+[data-skin='aqua'] .keypad-root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-skin='aqua'] .lcd-shell {
+  border-color: transparent;
+}
+
+[data-skin='aqua'] .lcd-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(54% 40% at 12% 8%, rgba(255, 255, 255, 0.44) 0%, transparent 72%),
+    radial-gradient(46% 36% at 92% 92%, rgba(56, 212, 255, 0.14) 0%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-skin='aqua'][data-theme='dark'] .lcd-shell::before,
+.skin-aqua.theme-dark .lcd-shell::before {
+  background:
+    radial-gradient(54% 40% at 12% 8%, rgba(165, 232, 255, 0.12) 0%, transparent 72%),
+    radial-gradient(46% 36% at 92% 92%, rgba(34, 211, 238, 0.12) 0%, transparent 74%);
+}
+
+[data-skin='aqua'] .lcd-shell::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--aqua-prism-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-skin='aqua'] .lcd-status-bar,
+[data-skin='aqua'] .lcd-pane,
+[data-skin='aqua'] .lcd-action-bar {
+  position: relative;
+  z-index: 1;
+}
+
+[data-skin='aqua'] .casio-key,
+[data-skin='aqua'] .top-pill,
+[data-skin='aqua'] .replay-dpad {
+  overflow: visible;
+  border-color: transparent;
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+}
+
+[data-skin='aqua'] .casio-key {
+  transition:
+    transform 0.28s cubic-bezier(0.28, 1.65, 0.48, 1),
+    box-shadow 0.18s ease,
+    filter 0.16s ease;
+}
+
+[data-skin='aqua'] .top-pill {
+  box-shadow:
+    var(--key-highlight),
+    0 5px 12px -2px rgba(14, 165, 233, 0.28),
+    0 1.5px 3px rgba(14, 52, 92, 0.12);
+  transition:
+    transform 0.24s cubic-bezier(0.28, 1.6, 0.48, 1),
+    box-shadow 0.16s ease,
+    filter 0.14s ease;
+}
+
+[data-skin='aqua'][data-theme='dark'] .top-pill,
+.skin-aqua.theme-dark .top-pill {
+  box-shadow:
+    var(--key-highlight),
+    0 5px 14px -2px rgba(34, 211, 238, 0.3),
+    0 2px 5px rgba(0, 6, 18, 0.55);
+}
+
+/* Curved Top Specular Gel Crescent (Feathered Above Primary Legends) */
+[data-skin='aqua'] .casio-key::before {
+  inset: 2px 5px 56% 5px;
+  border-radius: 999px 999px 55% 55% / 999px 999px 38% 38%;
+  background: radial-gradient(
+    120% 100% at 48% 8%,
+    var(--aqua-crescent-top) 0%,
+    var(--aqua-crescent-mid) 46%,
+    transparent 96%
+  );
+  opacity: 1;
+  z-index: 0;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.24s cubic-bezier(0.28, 1.55, 0.48, 1),
+    opacity 0.16s ease;
+}
+
+[data-skin='aqua'] .top-pill::before {
+  inset: 1.5px 4px 54% 4px;
+  border-radius: 999px 999px 55% 55% / 999px 999px 40% 40%;
+  background: radial-gradient(
+    120% 100% at 48% 8%,
+    var(--aqua-crescent-top) 0%,
+    var(--aqua-crescent-mid) 46%,
+    transparent 96%
+  );
+  opacity: 1;
+  z-index: 0;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.22s cubic-bezier(0.28, 1.55, 0.48, 1),
+    opacity 0.14s ease;
+}
+
+[data-skin='aqua'] .replay-dpad::before {
+  inset: 2.5px 7px 56% 7px;
+  border-radius: 999px 999px 55% 55% / 999px 999px 38% 38%;
+  background: radial-gradient(
+    120% 100% at 48% 8%,
+    var(--aqua-crescent-top) 0%,
+    var(--aqua-crescent-mid) 46%,
+    transparent 96%
+  );
+  opacity: 1;
+  z-index: 0;
+}
+
+/* Thick 2px Prismatic Crystal Bevel Ring */
+[data-skin='aqua'] .casio-key::after,
+[data-skin='aqua'] .top-pill::after,
+[data-skin='aqua'] .replay-dpad::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--aqua-rim, var(--aqua-prism-rim));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 1;
+  transform: none;
+  pointer-events: none;
+  z-index: 2;
+  transition: filter 0.14s ease;
+}
+
+[data-skin='aqua'] .top-pill::after {
+  padding: 1.75px;
+}
+
+[data-skin='aqua'] .replay-dpad::after {
+  padding: 2.1px;
+}
+
+[data-skin='aqua'] .key-primary,
+[data-skin='aqua'] .key-hint-overlay,
+[data-skin='aqua'] .dpad-btn,
+[data-skin='aqua'] .dpad-center {
+  z-index: 3;
+}
+
+[data-skin='aqua'] .casio-key:hover,
+[data-skin='aqua'] .top-pill:hover {
+  filter: brightness(1.05);
+}
+
+/* Colored Caustic Under-Shadows & Jewel Gel Variants */
+[data-skin='aqua'] .casio-key.variant-shift {
+  --aqua-rim: var(--aqua-prism-shift);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 7px rgba(251, 191, 36, 0.45),
+    0 7px 15px -2px rgba(245, 158, 11, 0.4),
+    0 2px 5px rgba(146, 64, 14, 0.18);
+}
+
+[data-skin='aqua'][data-theme='dark'] .casio-key.variant-shift,
+.skin-aqua.theme-dark .casio-key.variant-shift {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 244, 206, 0.42),
+    inset 0 -3px 8px rgba(251, 191, 36, 0.4),
+    0 8px 18px -2px rgba(251, 191, 36, 0.42),
+    0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+[data-skin='aqua'] .casio-key.variant-alpha {
+  --aqua-rim: var(--aqua-prism-alpha);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 7px rgba(251, 113, 148, 0.4),
+    0 7px 15px -2px rgba(244, 63, 94, 0.34),
+    0 2px 5px rgba(159, 18, 57, 0.16);
+}
+
+[data-skin='aqua'][data-theme='dark'] .casio-key.variant-alpha,
+.skin-aqua.theme-dark .casio-key.variant-alpha {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 224, 236, 0.42),
+    inset 0 -3px 8px rgba(251, 113, 148, 0.4),
+    0 8px 18px -2px rgba(251, 113, 133, 0.38),
+    0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+[data-skin='aqua'] .casio-key.variant-action {
+  --aqua-rim: var(--aqua-prism-action);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 236, 238, 0.72),
+    inset 0 -4px 9px rgba(255, 146, 94, 0.58),
+    0 8px 17px -2px rgba(235, 42, 82, 0.48),
+    0 2px 6px rgba(154, 12, 42, 0.24);
+}
+
+[data-skin='aqua'][data-theme='dark'] .casio-key.variant-action,
+.skin-aqua.theme-dark .casio-key.variant-action {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 226, 232, 0.48),
+    inset 0 -4px 10px rgba(255, 124, 88, 0.52),
+    0 9px 20px -2px rgba(244, 63, 94, 0.54),
+    0 2px 6px rgba(0, 0, 0, 0.58);
+}
+
+[data-skin='aqua'] .casio-key.variant-equals {
+  --aqua-rim: var(--aqua-prism-equals);
+  border-color: transparent;
+  box-shadow:
+    inset 0 2px 1px rgba(236, 255, 246, 0.72),
+    inset 0 -4px 9px rgba(94, 246, 174, 0.56),
+    0 8px 17px -2px rgba(16, 185, 129, 0.48),
+    0 2px 6px rgba(4, 102, 70, 0.24);
+}
+
+[data-skin='aqua'][data-theme='dark'] .casio-key.variant-equals,
+.skin-aqua.theme-dark .casio-key.variant-equals {
+  box-shadow:
+    inset 0 1.5px 1px rgba(220, 255, 238, 0.48),
+    inset 0 -4px 10px rgba(52, 238, 164, 0.5),
+    0 9px 20px -2px rgba(16, 185, 129, 0.56),
+    0 2px 6px rgba(0, 0, 0, 0.58);
+}
+
+[data-skin='aqua'] .casio-key.variant-action .key-primary,
+[data-skin='aqua'] .casio-key.variant-equals .key-primary {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
+}
+
+/* Viscous Gel Press Animation (:active) */
+[data-skin='aqua'] .casio-key:active {
+  --aqua-active-shift: 28deg;
+  transform: translateY(1.6px) scaleX(1.032) scaleY(0.925);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -6px 12px rgba(56, 218, 255, 0.62),
+    0 3px 10px -1px rgba(14, 165, 233, 0.44),
+    0 0 16px rgba(56, 216, 255, 0.36);
+  transition:
+    transform 0.06s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.06s ease;
+}
+
+[data-skin='aqua'][data-theme='dark'] .casio-key:active,
+.skin-aqua.theme-dark .casio-key:active {
+  box-shadow:
+    inset 0 1.5px 2px rgba(224, 248, 255, 0.52),
+    inset 0 -6px 13px rgba(56, 224, 255, 0.54),
+    0 4px 12px -1px rgba(0, 6, 18, 0.68),
+    0 0 18px rgba(56, 216, 255, 0.42);
+}
+
+[data-skin='aqua'] .casio-key.variant-shift:active {
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -6px 12px rgba(253, 224, 71, 0.68),
+    0 4px 12px rgba(245, 158, 11, 0.54),
+    0 0 16px rgba(251, 191, 36, 0.42);
+}
+
+[data-skin='aqua'] .casio-key.variant-alpha:active {
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -6px 12px rgba(253, 164, 198, 0.66),
+    0 4px 12px rgba(244, 63, 94, 0.48),
+    0 0 16px rgba(251, 113, 148, 0.4);
+}
+
+[data-skin='aqua'] .casio-key.variant-action:active {
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 236, 238, 0.72),
+    inset 0 -7px 14px rgba(255, 146, 94, 0.74),
+    0 4px 13px rgba(235, 42, 82, 0.62),
+    0 0 18px rgba(255, 120, 96, 0.48);
+}
+
+[data-skin='aqua'] .casio-key.variant-equals:active {
+  box-shadow:
+    inset 0 1.5px 2px rgba(236, 255, 246, 0.72),
+    inset 0 -7px 14px rgba(94, 246, 174, 0.72),
+    0 4px 13px rgba(16, 185, 129, 0.62),
+    0 0 18px rgba(52, 238, 164, 0.48);
+}
+
+[data-skin='aqua'] .top-pill:active {
+  --aqua-active-shift: 28deg;
+  transform: translateY(1.2px) scaleX(1.024) scaleY(0.93);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.86),
+    inset 0 -5px 10px rgba(56, 218, 255, 0.56),
+    0 2px 8px rgba(14, 165, 233, 0.36);
+  transition:
+    transform 0.06s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.06s ease;
+}
+
+[data-skin='aqua'] .casio-key:active::before,
+[data-skin='aqua'] .top-pill:active::before {
+  transform: translateY(2px) scaleX(0.95) scaleY(0.84);
+  opacity: 1;
+  transition: transform 0.06s ease-out;
+}
+
+[data-skin='aqua'] .casio-key:active::after,
+[data-skin='aqua'] .top-pill:active::after {
+  opacity: 1;
+  transform: none;
+  filter: brightness(1.22);
+}
+
+/* Active Header Pills & Lit Modifier States */
+[data-skin='aqua'] .top-pill.active {
+  border-color: transparent;
+  background: linear-gradient(
+    180deg,
+    rgba(218, 244, 255, 0.94) 0%,
+    rgba(14, 138, 212, 0.24) 54%,
+    rgba(56, 212, 252, 0.48) 100%
+  );
+  color: #035a8c;
+  box-shadow:
+    0 0 0 1.5px var(--accent-cyan),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    0 5px 14px -2px rgba(14, 165, 233, 0.34);
+}
+
+[data-skin='aqua'][data-theme='dark'] .top-pill.active,
+.skin-aqua.theme-dark .top-pill.active {
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.44) 0%,
+    rgba(12, 86, 152, 0.64) 54%,
+    rgba(34, 211, 238, 0.46) 100%
+  );
+  color: #e0f4ff;
+  box-shadow:
+    0 0 0 1.5px var(--accent-cyan),
+    inset 0 1.5px 1px rgba(224, 248, 255, 0.48),
+    0 5px 15px -2px rgba(56, 189, 248, 0.42);
+}
+
+[data-skin='aqua'] .casio-key.modifier-lit {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1.5px var(--accent-cyan),
+    0 0 16px var(--accent-cyan-soft),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='aqua'] .casio-key.variant-shift.modifier-lit {
+  box-shadow:
+    0 0 0 1.5px var(--legend-shift),
+    0 0 16px rgba(251, 191, 36, 0.42),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='aqua'] .casio-key.variant-alpha.modifier-lit {
+  box-shadow:
+    0 0 0 1.5px var(--legend-alpha),
+    0 0 16px rgba(251, 113, 133, 0.4),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='aqua'] .casio-key.var-target {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1.5px var(--legend-shift),
+    0 0 12px rgba(251, 191, 36, 0.32),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='aqua'] .casio-key.wake-ready {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1.5px var(--accent-cyan),
+    0 0 18px rgba(56, 212, 255, 0.42),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='aqua'][data-theme='light'] .lcd-badge.badge-shift.active,
+.skin-aqua.theme-light .lcd-badge.badge-shift.active {
+  color: #ffffff;
+}
+
+[data-skin='aqua'] .copy-toast {
+  color: var(--bg-solid);
 }
 
 /* Narrow 320px-390px Surface Split-Screen & Compact Phones */
