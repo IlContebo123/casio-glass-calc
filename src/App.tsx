@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { GlassSkin, ThemeMode, useCalculator } from './state/useCalculator';
 import { MathDisplay } from './components/MathDisplay';
 import { Keypad } from './components/Keypad';
@@ -28,7 +28,6 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 export const App: React.FC = () => {
   const calc = useCalculator();
   const updateReady = usePwaUpdateReady();
-  const shellRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const bgHex = THEME_COLORS[calc.skin][calc.resolvedTheme];
@@ -45,68 +44,6 @@ export const App: React.FC = () => {
       metaColor.setAttribute('content', bgHex);
     }
   }, [calc.resolvedTheme, calc.skin]);
-
-  useEffect(() => {
-    const shell = shellRef.current;
-    if (!shell) return;
-
-    if (calc.skin !== 'liquid') {
-      shell.style.removeProperty('--mx');
-      shell.style.removeProperty('--my');
-      shell.style.removeProperty('--liquid-rim-shift');
-      return;
-    }
-
-    let rafId = 0;
-    let latestX = 0;
-    let latestY = 0;
-
-    const applyLighting = () => {
-      rafId = 0;
-      const rect = shell.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = Math.min(1, Math.max(0, (latestX - rect.left) / rect.width));
-      const ny = Math.min(1, Math.max(0, (latestY - rect.top) / rect.height));
-      const rimShift = (nx - 0.35) * 18 - (ny - 0.25) * 10;
-      shell.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
-      shell.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
-      shell.style.setProperty('--liquid-rim-shift', `${rimShift.toFixed(1)}deg`);
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      latestX = e.clientX;
-      latestY = e.clientY;
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(applyLighting);
-      }
-    };
-
-    const handlePointerLeave = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      shell.style.removeProperty('--mx');
-      shell.style.removeProperty('--my');
-      shell.style.removeProperty('--liquid-rim-shift');
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.documentElement.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-    window.addEventListener('blur', handlePointerLeave, { passive: true });
-
-    return () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
-      window.removeEventListener('pointermove', handlePointerMove);
-      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
-      window.removeEventListener('blur', handlePointerLeave);
-      shell.style.removeProperty('--mx');
-      shell.style.removeProperty('--my');
-      shell.style.removeProperty('--liquid-rim-shift');
-    };
-  }, [calc.skin]);
 
   const keepFocus = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -139,7 +76,7 @@ export const App: React.FC = () => {
         </defs>
       </svg>
 
-      <main ref={shellRef} className={`calc-shell ${calc.compact ? 'is-compact' : ''}`}>
+      <main className={`calc-shell ${calc.compact ? 'is-compact' : ''}`}>
         {/* Top Utility Bar */}
         <header className="calc-header">
           <div className="brand-block">

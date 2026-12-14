@@ -141,7 +141,7 @@
   --text-secondary: #515d6b;
 
   --liquid-rim-neutral: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 255, 255, 0.98) 0deg,
     rgba(238, 242, 247, 0.58) 26deg,
     rgba(38, 48, 62, 0.3) 64deg,
@@ -157,7 +157,7 @@
     rgba(255, 255, 255, 0.98) 360deg
   );
   --liquid-rim-action: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 244, 245, 0.96) 0deg,
     rgba(255, 175, 186, 0.58) 26deg,
     rgba(136, 12, 32, 0.46) 64deg,
@@ -173,7 +173,7 @@
     rgba(255, 244, 245, 0.96) 360deg
   );
   --liquid-rim-equals: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 255, 255, 0.96) 0deg,
     rgba(156, 194, 162, 0.62) 26deg,
     rgba(42, 82, 54, 0.42) 64deg,
@@ -189,7 +189,7 @@
     rgba(255, 255, 255, 0.96) 360deg
   );
   --liquid-rim-shift-key: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 253, 246, 0.96) 0deg,
     rgba(232, 184, 96, 0.56) 26deg,
     rgba(146, 86, 14, 0.38) 64deg,
@@ -205,7 +205,7 @@
     rgba(255, 253, 246, 0.96) 360deg
   );
   --liquid-rim-alpha-key: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 248, 250, 0.96) 0deg,
     rgba(234, 146, 166, 0.56) 26deg,
     rgba(154, 24, 54, 0.38) 64deg,
@@ -221,7 +221,7 @@
     rgba(255, 248, 250, 0.96) 360deg
   );
   --liquid-rim-active: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 255, 255, 0.98) 0deg,
     rgba(110, 178, 204, 0.64) 30deg,
     rgba(22, 94, 120, 0.54) 72deg,
@@ -328,7 +328,7 @@
   --text-secondary: #a2b0bc;
 
   --liquid-rim-neutral: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 255, 255, 0.88) 0deg,
     rgba(255, 255, 255, 0.3) 28deg,
     rgba(255, 255, 255, 0.08) 64deg,
@@ -344,7 +344,7 @@
     rgba(255, 255, 255, 0.88) 360deg
   );
   --liquid-rim-action: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 232, 236, 0.9) 0deg,
     rgba(251, 113, 133, 0.38) 28deg,
     rgba(251, 113, 133, 0.12) 66deg,
@@ -357,7 +357,7 @@
     rgba(255, 232, 236, 0.9) 360deg
   );
   --liquid-rim-equals: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(232, 252, 240, 0.9) 0deg,
     rgba(134, 212, 170, 0.36) 28deg,
     rgba(134, 212, 170, 0.12) 66deg,
@@ -370,7 +370,7 @@
     rgba(232, 252, 240, 0.9) 360deg
   );
   --liquid-rim-shift-key: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 246, 214, 0.9) 0deg,
     rgba(251, 191, 36, 0.38) 28deg,
     rgba(251, 191, 36, 0.12) 66deg,
@@ -383,7 +383,7 @@
     rgba(255, 246, 214, 0.9) 360deg
   );
   --liquid-rim-alpha-key: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(255, 236, 240, 0.9) 0deg,
     rgba(251, 113, 133, 0.38) 28deg,
     rgba(251, 113, 133, 0.12) 66deg,
@@ -396,7 +396,7 @@
     rgba(255, 236, 240, 0.9) 360deg
   );
   --liquid-rim-active: conic-gradient(
-    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    from var(--liquid-active-shift, 0deg) at 50% 50%,
     rgba(240, 250, 255, 0.94) 0deg,
     rgba(125, 211, 252, 0.46) 30deg,
     rgba(125, 211, 252, 0.16) 72deg,
@@ -1713,7 +1713,7 @@ body,
   pointer-events: none;
   background:
     radial-gradient(
-      58% 46% at var(--mx, 28%) var(--my, 16%),
+      58% 46% at 28% 16%,
       rgba(255, 255, 255, 0.44) 0%,
       rgba(255, 255, 255, 0.14) 38%,
       transparent 74%
@@ -1731,7 +1731,7 @@ body,
 .skin-liquid.theme-dark .calc-shell::before {
   background:
     radial-gradient(
-      58% 46% at var(--mx, 28%) var(--my, 16%),
+      58% 46% at 28% 16%,
       rgba(216, 232, 244, 0.18) 0%,
       rgba(160, 184, 204, 0.06) 42%,
       transparent 74%
@@ -1985,6 +1985,25 @@ body,
 
 [data-skin='liquid'] .copy-toast {
   color: var(--bg-solid);
+}
+
+[data-skin='liquid'][data-theme='light'] .copy-math-btn,
+.skin-liquid.theme-light .copy-math-btn {
+  border-color: rgba(20, 114, 173, 0.54);
+  background: linear-gradient(
+    180deg,
+    rgba(232, 245, 255, 0.82) 0%,
+    rgba(46, 144, 220, 0.15) 54%,
+    rgba(192, 226, 252, 0.32) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.88),
+    0 1px 3px rgba(16, 94, 152, 0.08);
+}
+
+[data-skin='liquid'][data-theme='light'] .copy-math-btn .onenote-tag,
+.skin-liquid.theme-light .copy-math-btn .onenote-tag {
+  color: #0d67a1;
 }
 
 /* Narrow 320px-390px Surface Split-Screen & Compact Phones */
