@@ -65,8 +65,8 @@ describe('Casio Glass Calc UI Integration', () => {
     expect(skinBtn).toHaveTextContent('Aqua');
     expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
     fireEvent.click(skinBtn);
-    expect(skinBtn).toHaveTextContent('Frost');
-    expect(container.querySelector('.app-viewport[data-skin="frost"]')).toBeInTheDocument();
+    expect(skinBtn).toHaveTextContent('Liquid');
+    expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
     fireEvent.click(skinBtn);
     expect(skinBtn).toHaveTextContent('Aqua');
     expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { GlassSkin, ThemeMode, useCalculator } from './state/useCalculator';
 import { MathDisplay } from './components/MathDisplay';
 import { Keypad } from './components/Keypad';
@@ -11,12 +11,12 @@ import {
 
 const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
   aqua: { light: '#d4e8f6', dark: '#0b1623' },
-  frost: { light: '#dae6f0', dark: '#0e1621' },
+  liquid: { light: '#e4e7ec', dark: '#232a30' },
 };
 
 const SKIN_LABELS: Record<GlassSkin, string> = {
   aqua: 'Aqua',
-  frost: 'Frost',
+  liquid: 'Liquid',
 };
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -28,6 +28,7 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 export const App: React.FC = () => {
   const calc = useCalculator();
   const updateReady = usePwaUpdateReady();
+  const shellRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const bgHex = THEME_COLORS[calc.skin][calc.resolvedTheme];
@@ -45,6 +46,68 @@ export const App: React.FC = () => {
     }
   }, [calc.resolvedTheme, calc.skin]);
 
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    if (calc.skin !== 'liquid') {
+      shell.style.removeProperty('--mx');
+      shell.style.removeProperty('--my');
+      shell.style.removeProperty('--liquid-rim-shift');
+      return;
+    }
+
+    let rafId = 0;
+    let latestX = 0;
+    let latestY = 0;
+
+    const applyLighting = () => {
+      rafId = 0;
+      const rect = shell.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.min(1, Math.max(0, (latestX - rect.left) / rect.width));
+      const ny = Math.min(1, Math.max(0, (latestY - rect.top) / rect.height));
+      const rimShift = (nx - 0.35) * 18 - (ny - 0.25) * 10;
+      shell.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
+      shell.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+      shell.style.setProperty('--liquid-rim-shift', `${rimShift.toFixed(1)}deg`);
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyLighting);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      shell.style.removeProperty('--mx');
+      shell.style.removeProperty('--my');
+      shell.style.removeProperty('--liquid-rim-shift');
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    window.addEventListener('blur', handlePointerLeave, { passive: true });
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('blur', handlePointerLeave);
+      shell.style.removeProperty('--mx');
+      shell.style.removeProperty('--my');
+      shell.style.removeProperty('--liquid-rim-shift');
+    };
+  }, [calc.skin]);
+
   const keepFocus = (e: React.MouseEvent) => {
     e.preventDefault();
   };
@@ -55,7 +118,28 @@ export const App: React.FC = () => {
       data-theme={calc.resolvedTheme}
       data-skin={calc.skin}
     >
-      <main className={`calc-shell ${calc.compact ? 'is-compact' : ''}`}>
+      <svg className="liquid-svg-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="liquid-caustic-refract" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.016 0.022"
+              numOctaves="2"
+              seed="7"
+              result="lensWave"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="lensWave"
+              scale="7"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
+      <main ref={shellRef} className={`calc-shell ${calc.compact ? 'is-compact' : ''}`}>
         {/* Top Utility Bar */}
         <header className="calc-header">
           <div className="brand-block">
@@ -98,7 +182,7 @@ export const App: React.FC = () => {
               className="top-pill skin-pill"
               onMouseDown={keepFocus}
               onClick={calc.cycleSkin}
-              title="Switch Liquid Glass skin (Aqua / Frost)"
+              title="Switch glass skin (Aqua / Liquid)"
               aria-label={`Skin: ${SKIN_LABELS[calc.skin]}. Click to switch`}
             >
               {SKIN_LABELS[calc.skin]}

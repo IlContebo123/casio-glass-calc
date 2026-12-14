@@ -292,14 +292,14 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(document.documentElement.style.colorScheme).toBe('dark');
     expect(meta.getAttribute('content')).toBe(autoDarkColor);
 
-    // Skin switching across Aqua <-> Frost (Obsidian removed)
+    // Skin switching across Aqua <-> Liquid (Obsidian removed)
     const skinBtn = screen.getByRole('button', { name: /Skin:/i });
     expect(skinBtn).toHaveTextContent('Aqua');
     expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
 
     fireEvent.click(skinBtn);
-    expect(skinBtn).toHaveTextContent('Frost');
-    expect(container.querySelector('.app-viewport[data-skin="frost"]')).toBeInTheDocument();
+    expect(skinBtn).toHaveTextContent('Liquid');
+    expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
 
     fireEvent.click(skinBtn);
     expect(skinBtn).toHaveTextContent('Aqua');

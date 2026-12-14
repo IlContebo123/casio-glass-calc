@@ -37,7 +37,7 @@ export interface MathFieldBridge {
 }
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
-export type GlassSkin = 'aqua' | 'frost';
+export type GlassSkin = 'aqua' | 'liquid';
 
 export type ActiveOverlay =
   | null
@@ -162,7 +162,9 @@ function loadPrefs(): StoredPrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.prefs);
     if (!raw) return defaults;
-    const p = JSON.parse(raw) as Partial<StoredPrefs & { theme?: 'light' | 'dark'; skin?: string }>;
+    const p = JSON.parse(raw) as Partial<
+      Omit<StoredPrefs, 'skin'> & { theme?: 'light' | 'dark'; skin?: string }
+    >;
     const themeMode: ThemeMode =
       p.themeMode === 'light' || p.themeMode === 'dark' || p.themeMode === 'auto'
         ? p.themeMode
@@ -171,7 +173,7 @@ function loadPrefs(): StoredPrefs {
           : p.theme === 'light'
             ? 'light'
             : 'auto';
-    const skin: GlassSkin = p.skin === 'frost' ? 'frost' : 'aqua';
+    const skin: GlassSkin = p.skin === 'liquid' || p.skin === 'frost' ? 'liquid' : 'aqua';
     return {
       themeMode,
       skin,
@@ -1796,7 +1798,7 @@ export function useCalculator() {
   }, []);
 
   const cycleSkin = useCallback(() => {
-    setSkin((s) => (s === 'aqua' ? 'frost' : 'aqua'));
+    setSkin((s) => (s === 'aqua' ? 'liquid' : 'aqua'));
   }, []);
 
   return {

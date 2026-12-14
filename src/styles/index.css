@@ -108,104 +108,367 @@
   --drawer-bg: rgba(16, 28, 42, 0.95);
 }
 
-/* Clean Frost (Light — calmer v1 minimal matte glass) */
-[data-skin='frost'][data-theme='light'],
-.skin-frost.theme-light {
-  --bg-solid: #dae6f0;
-  --bg-ambient: radial-gradient(ellipse at 50% 48%, #e8f2f9 0%, #dae6f0 66%);
+/* Optical Liquid Glass (Light — ultra-clear pearlescent crystal lenses) */
+[data-skin='liquid'][data-theme='light'],
+.skin-liquid.theme-light {
+  --bg-solid: #e4e7ec;
+  --bg-ambient: radial-gradient(ellipse at 28% 18%, #f3f5f8 0%, #e4e7ec 50%, #d4d9e1 100%);
 
-  --shell-bg: rgba(246, 250, 254, 0.78);
-  --shell-border: rgba(255, 255, 255, 0.88);
-  --shell-shadow: 0 20px 44px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.94);
-  --shell-blur: blur(22px) saturate(135%);
+  --shell-bg: linear-gradient(
+    158deg,
+    rgba(248, 250, 252, 0.62) 0%,
+    rgba(234, 238, 243, 0.46) 52%,
+    rgba(226, 231, 238, 0.58) 100%
+  );
+  --shell-border: transparent;
+  --shell-shadow:
+    0 24px 52px -10px rgba(20, 30, 44, 0.16),
+    0 8px 20px -6px rgba(20, 30, 44, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(142, 155, 174, 0.28);
+  --shell-blur: blur(22px) saturate(140%);
 
-  --lcd-bg: rgba(226, 240, 243, 0.9);
-  --lcd-border: rgba(148, 163, 184, 0.45);
-  --lcd-inner-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --lcd-ink: #0f172a;
-  --lcd-muted: #475569;
+  --lcd-bg: linear-gradient(172deg, rgba(244, 247, 251, 0.86) 0%, rgba(232, 237, 244, 0.9) 100%);
+  --lcd-border: rgba(154, 168, 186, 0.56);
+  --lcd-inner-shadow:
+    inset 0 2px 10px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 1px 0 rgba(255, 255, 255, 0.88);
+  --lcd-ink: #12171f;
+  --lcd-muted: #4c5766;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-primary: #181d24;
+  --text-secondary: #515d6b;
 
-  --key-bg: rgba(248, 251, 255, 0.84);
-  --key-num-bg: rgba(255, 255, 255, 0.9);
-  --key-ans-bg: rgba(248, 251, 255, 0.86);
-  --key-action-bg: rgba(226, 232, 240, 0.88);
-  --key-action-ink: #be123c;
-  --key-mode-bg: rgba(226, 238, 246, 0.85);
-  --key-shift-bg: rgba(248, 251, 255, 0.86);
-  --key-alpha-bg: rgba(248, 251, 255, 0.86);
-  --key-equals-bg: rgba(14, 116, 144, 0.92);
-  --key-equals-ink: #ffffff;
+  --liquid-rim-neutral: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 255, 255, 0.98) 0deg,
+    rgba(238, 242, 247, 0.58) 26deg,
+    rgba(38, 48, 62, 0.3) 64deg,
+    rgba(34, 44, 58, 0.25) 86deg,
+    rgba(232, 238, 244, 0.62) 116deg,
+    rgba(255, 255, 255, 1) 144deg,
+    rgba(255, 255, 255, 0.92) 172deg,
+    rgba(168, 180, 196, 0.46) 206deg,
+    rgba(38, 48, 62, 0.28) 244deg,
+    rgba(46, 56, 70, 0.25) 266deg,
+    rgba(236, 241, 247, 0.66) 294deg,
+    rgba(255, 255, 255, 1) 326deg,
+    rgba(255, 255, 255, 0.98) 360deg
+  );
+  --liquid-rim-action: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 244, 245, 0.96) 0deg,
+    rgba(255, 175, 186, 0.58) 26deg,
+    rgba(136, 12, 32, 0.46) 64deg,
+    rgba(122, 10, 28, 0.38) 86deg,
+    rgba(255, 194, 204, 0.66) 118deg,
+    rgba(255, 252, 252, 0.98) 144deg,
+    rgba(255, 234, 238, 0.88) 172deg,
+    rgba(190, 32, 56, 0.48) 206deg,
+    rgba(130, 10, 30, 0.44) 244deg,
+    rgba(148, 16, 38, 0.4) 266deg,
+    rgba(255, 190, 200, 0.7) 294deg,
+    rgba(255, 254, 254, 0.98) 326deg,
+    rgba(255, 244, 245, 0.96) 360deg
+  );
+  --liquid-rim-equals: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 255, 255, 0.96) 0deg,
+    rgba(156, 194, 162, 0.62) 26deg,
+    rgba(42, 82, 54, 0.42) 64deg,
+    rgba(36, 72, 46, 0.35) 86deg,
+    rgba(214, 240, 218, 0.74) 118deg,
+    rgba(255, 255, 255, 0.98) 144deg,
+    rgba(238, 252, 240, 0.88) 172deg,
+    rgba(96, 138, 104, 0.48) 206deg,
+    rgba(40, 78, 50, 0.4) 244deg,
+    rgba(48, 88, 58, 0.35) 266deg,
+    rgba(218, 242, 220, 0.74) 294deg,
+    rgba(255, 255, 255, 0.98) 326deg,
+    rgba(255, 255, 255, 0.96) 360deg
+  );
+  --liquid-rim-shift-key: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 253, 246, 0.96) 0deg,
+    rgba(232, 184, 96, 0.56) 26deg,
+    rgba(146, 86, 14, 0.38) 64deg,
+    rgba(132, 74, 10, 0.32) 86deg,
+    rgba(254, 232, 178, 0.74) 118deg,
+    rgba(255, 255, 255, 0.98) 144deg,
+    rgba(254, 245, 215, 0.88) 172deg,
+    rgba(176, 124, 38, 0.44) 206deg,
+    rgba(146, 86, 14, 0.36) 244deg,
+    rgba(160, 98, 20, 0.32) 266deg,
+    rgba(254, 232, 178, 0.74) 294deg,
+    rgba(255, 255, 255, 0.98) 326deg,
+    rgba(255, 253, 246, 0.96) 360deg
+  );
+  --liquid-rim-alpha-key: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 248, 250, 0.96) 0deg,
+    rgba(234, 146, 166, 0.56) 26deg,
+    rgba(154, 24, 54, 0.38) 64deg,
+    rgba(140, 18, 46, 0.32) 86deg,
+    rgba(254, 208, 218, 0.74) 118deg,
+    rgba(255, 255, 255, 0.98) 144deg,
+    rgba(255, 236, 240, 0.88) 172deg,
+    rgba(186, 66, 94, 0.44) 206deg,
+    rgba(150, 22, 52, 0.36) 244deg,
+    rgba(164, 30, 62, 0.32) 266deg,
+    rgba(254, 208, 218, 0.74) 294deg,
+    rgba(255, 255, 255, 0.98) 326deg,
+    rgba(255, 248, 250, 0.96) 360deg
+  );
+  --liquid-rim-active: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 255, 255, 0.98) 0deg,
+    rgba(110, 178, 204, 0.64) 30deg,
+    rgba(22, 94, 120, 0.54) 72deg,
+    rgba(182, 224, 240, 0.78) 118deg,
+    rgba(255, 255, 255, 0.98) 148deg,
+    rgba(128, 192, 216, 0.62) 204deg,
+    rgba(22, 94, 120, 0.52) 252deg,
+    rgba(182, 224, 240, 0.78) 294deg,
+    rgba(255, 255, 255, 1) 330deg,
+    rgba(255, 255, 255, 0.98) 360deg
+  );
+
+  --key-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(255, 255, 255, 0.62) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0) 54%, rgba(118, 132, 150, 0.24) 100%),
+    linear-gradient(176deg, rgba(255, 255, 255, 0.52) 0%, rgba(232, 237, 243, 0.16) 48%, rgba(246, 249, 252, 0.42) 100%);
+  --key-num-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(255, 255, 255, 0.74) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.06) 54%, rgba(124, 138, 156, 0.22) 100%),
+    linear-gradient(176deg, rgba(255, 255, 255, 0.68) 0%, rgba(240, 244, 248, 0.28) 52%, rgba(252, 254, 255, 0.54) 100%);
+  --key-ans-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(255, 255, 255, 0.64) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.02) 54%, rgba(114, 128, 146, 0.24) 100%),
+    linear-gradient(176deg, rgba(250, 252, 255, 0.58) 0%, rgba(226, 232, 240, 0.24) 52%, rgba(242, 246, 250, 0.48) 100%);
+  --key-mode-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(255, 255, 255, 0.58) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(218, 228, 238, 0.04) 54%, rgba(110, 126, 146, 0.26) 100%),
+    linear-gradient(176deg, rgba(242, 247, 252, 0.58) 0%, rgba(216, 226, 236, 0.26) 54%, rgba(235, 241, 248, 0.5) 100%);
+  --key-shift-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(255, 248, 224, 0.68) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(254, 243, 199, 0.08) 52%, rgba(176, 114, 22, 0.24) 100%),
+    linear-gradient(176deg, rgba(255, 246, 218, 0.72) 0%, rgba(252, 216, 124, 0.34) 52%, rgba(254, 236, 182, 0.6) 100%);
+  --key-alpha-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(255, 236, 240, 0.68) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 228, 234, 0.08) 52%, rgba(186, 32, 68, 0.22) 100%),
+    linear-gradient(176deg, rgba(255, 234, 239, 0.72) 0%, rgba(252, 168, 186, 0.3) 52%, rgba(254, 212, 222, 0.58) 100%);
+  --key-action-bg:
+    radial-gradient(90% 62% at 52% 96%, rgba(255, 186, 196, 0.5) 0%, transparent 68%),
+    radial-gradient(ellipse at 50% 48%, rgba(224, 34, 58, 0.68) 46%, rgba(158, 10, 32, 0.9) 100%),
+    linear-gradient(172deg, rgba(255, 210, 218, 0.32) 0%, rgba(222, 28, 52, 0.82) 48%, rgba(180, 14, 38, 0.92) 100%);
+  --key-action-ink: #fff7f7;
+  --key-equals-bg:
+    radial-gradient(92% 62% at 52% 96%, rgba(238, 254, 238, 0.62) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(188, 212, 184, 0.14) 50%, rgba(74, 114, 78, 0.28) 100%),
+    linear-gradient(176deg, rgba(206, 225, 202, 0.82) 0%, rgba(172, 198, 170, 0.68) 52%, rgba(196, 220, 192, 0.84) 100%);
+  --key-equals-ink: #10341d;
 
   --key-dome-sheen: none;
-  --key-dome-opacity: 0;
-  --key-dome-active-opacity: 0;
-  --key-press-glow: rgba(14, 116, 144, 0.16);
+  --key-dome-opacity: 1;
+  --key-dome-active-opacity: 1;
+  --key-press-glow: rgba(255, 255, 255, 0.84);
+  --key-press-bloom: rgba(255, 255, 255, 0.72);
 
-  --key-border: rgba(148, 163, 184, 0.42);
+  --key-border: rgba(46, 58, 72, 0.24);
   --key-outer-ring: transparent;
-  --key-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --key-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
-  --key-flat-hover: rgba(255, 255, 255, 0.96);
+  --key-highlight:
+    inset 0 1px 1.2px rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 3px rgba(112, 126, 144, 0.22);
+  --key-shadow:
+    0 6px 14px -3px rgba(18, 28, 42, 0.14),
+    0 1.5px 3px rgba(18, 28, 42, 0.09);
+  --key-active-shadow:
+    0 2px 5px rgba(18, 28, 42, 0.15),
+    0 0 16px rgba(255, 255, 255, 0.9);
+  --key-flat-hover: rgba(255, 255, 255, 0.92);
 
-  --legend-shift: #b45309;
-  --legend-alpha: #c81e1e;
-  --accent-cyan: #0e7490;
-  --accent-cyan-soft: rgba(14, 116, 144, 0.14);
+  --legend-shift: #964d05;
+  --legend-alpha: #b41938;
+  --accent-cyan: #165e78;
+  --accent-cyan-soft: rgba(22, 94, 120, 0.12);
 
-  --drawer-bg: rgba(245, 249, 253, 0.95);
+  --drawer-bg: rgba(242, 245, 249, 0.94);
 }
 
-/* Clean Frost (Dark) */
-[data-skin='frost'][data-theme='dark'],
-.skin-frost.theme-dark {
-  --bg-solid: #0e1621;
-  --bg-ambient: radial-gradient(ellipse at 50% 48%, #182536 0%, #0e1621 66%);
+/* Optical Liquid Glass (Dark — deep smoked slate with luminous 1px specular edges) */
+[data-skin='liquid'][data-theme='dark'],
+.skin-liquid.theme-dark {
+  --bg-solid: #232a30;
+  --bg-ambient: radial-gradient(ellipse at 24% 14%, #3c464f 0%, #272f35 46%, #181d22 100%);
 
-  --shell-bg: rgba(22, 31, 43, 0.8);
-  --shell-border: rgba(255, 255, 255, 0.16);
-  --shell-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  --shell-blur: blur(22px) saturate(135%);
+  --shell-bg: linear-gradient(
+    158deg,
+    rgba(60, 70, 79, 0.62) 0%,
+    rgba(35, 42, 48, 0.72) 55%,
+    rgba(25, 31, 36, 0.82) 100%
+  );
+  --shell-border: transparent;
+  --shell-shadow:
+    0 28px 60px -10px rgba(0, 0, 0, 0.62),
+    0 10px 24px -6px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --shell-blur: blur(24px) saturate(135%);
 
-  --lcd-bg: rgba(15, 26, 36, 0.92);
-  --lcd-border: rgba(148, 163, 184, 0.25);
-  --lcd-inner-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --lcd-ink: #e8f1f8;
-  --lcd-muted: #94a3b8;
+  --lcd-bg: linear-gradient(172deg, rgba(24, 30, 35, 0.88) 0%, rgba(16, 20, 24, 0.94) 100%);
+  --lcd-border: rgba(255, 255, 255, 0.14);
+  --lcd-inner-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --lcd-ink: #f3f7fa;
+  --lcd-muted: #98a6b3;
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --text-primary: #f5f8fb;
+  --text-secondary: #a2b0bc;
 
-  --key-bg: rgba(34, 46, 62, 0.84);
-  --key-num-bg: rgba(45, 60, 78, 0.86);
-  --key-ans-bg: rgba(38, 52, 69, 0.85);
-  --key-action-bg: rgba(58, 43, 46, 0.86);
-  --key-action-ink: #fb7185;
-  --key-mode-bg: rgba(30, 50, 66, 0.86);
-  --key-shift-bg: rgba(34, 46, 62, 0.86);
-  --key-alpha-bg: rgba(34, 46, 62, 0.86);
-  --key-equals-bg: rgba(14, 148, 172, 0.92);
-  --key-equals-ink: #f8fafc;
+  --liquid-rim-neutral: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 255, 255, 0.88) 0deg,
+    rgba(255, 255, 255, 0.3) 28deg,
+    rgba(255, 255, 255, 0.08) 64deg,
+    rgba(255, 255, 255, 0.07) 88deg,
+    rgba(255, 255, 255, 0.42) 118deg,
+    rgba(255, 255, 255, 0.9) 144deg,
+    rgba(255, 255, 255, 0.76) 172deg,
+    rgba(255, 255, 255, 0.24) 206deg,
+    rgba(255, 255, 255, 0.08) 244deg,
+    rgba(255, 255, 255, 0.09) 268deg,
+    rgba(255, 255, 255, 0.44) 294deg,
+    rgba(255, 255, 255, 0.96) 326deg,
+    rgba(255, 255, 255, 0.88) 360deg
+  );
+  --liquid-rim-action: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 232, 236, 0.9) 0deg,
+    rgba(251, 113, 133, 0.38) 28deg,
+    rgba(251, 113, 133, 0.12) 66deg,
+    rgba(255, 198, 208, 0.48) 118deg,
+    rgba(255, 245, 246, 0.92) 144deg,
+    rgba(253, 164, 175, 0.48) 188deg,
+    rgba(251, 113, 133, 0.12) 244deg,
+    rgba(255, 198, 208, 0.48) 294deg,
+    rgba(255, 248, 249, 0.96) 326deg,
+    rgba(255, 232, 236, 0.9) 360deg
+  );
+  --liquid-rim-equals: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(232, 252, 240, 0.9) 0deg,
+    rgba(134, 212, 170, 0.36) 28deg,
+    rgba(134, 212, 170, 0.12) 66deg,
+    rgba(196, 242, 214, 0.48) 118deg,
+    rgba(246, 255, 250, 0.92) 144deg,
+    rgba(162, 226, 188, 0.48) 188deg,
+    rgba(134, 212, 170, 0.12) 244deg,
+    rgba(196, 242, 214, 0.48) 294deg,
+    rgba(248, 255, 250, 0.96) 326deg,
+    rgba(232, 252, 240, 0.9) 360deg
+  );
+  --liquid-rim-shift-key: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 246, 214, 0.9) 0deg,
+    rgba(251, 191, 36, 0.38) 28deg,
+    rgba(251, 191, 36, 0.12) 66deg,
+    rgba(254, 228, 150, 0.48) 118deg,
+    rgba(255, 250, 235, 0.92) 144deg,
+    rgba(252, 211, 77, 0.46) 188deg,
+    rgba(251, 191, 36, 0.12) 244deg,
+    rgba(254, 228, 150, 0.48) 294deg,
+    rgba(255, 252, 240, 0.96) 326deg,
+    rgba(255, 246, 214, 0.9) 360deg
+  );
+  --liquid-rim-alpha-key: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(255, 236, 240, 0.9) 0deg,
+    rgba(251, 113, 133, 0.38) 28deg,
+    rgba(251, 113, 133, 0.12) 66deg,
+    rgba(254, 196, 206, 0.48) 118deg,
+    rgba(255, 245, 247, 0.92) 144deg,
+    rgba(253, 164, 175, 0.46) 188deg,
+    rgba(251, 113, 133, 0.12) 244deg,
+    rgba(254, 196, 206, 0.48) 294deg,
+    rgba(255, 248, 250, 0.96) 326deg,
+    rgba(255, 236, 240, 0.9) 360deg
+  );
+  --liquid-rim-active: conic-gradient(
+    from calc(var(--liquid-rim-shift, 0deg) + var(--liquid-active-shift, 0deg)) at 50% 50%,
+    rgba(240, 250, 255, 0.94) 0deg,
+    rgba(125, 211, 252, 0.46) 30deg,
+    rgba(125, 211, 252, 0.16) 72deg,
+    rgba(186, 230, 253, 0.62) 118deg,
+    rgba(255, 255, 255, 0.96) 148deg,
+    rgba(125, 211, 252, 0.44) 204deg,
+    rgba(125, 211, 252, 0.16) 252deg,
+    rgba(186, 230, 253, 0.62) 294deg,
+    rgba(255, 255, 255, 0.98) 330deg,
+    rgba(240, 250, 255, 0.94) 360deg
+  );
+
+  --key-bg:
+    radial-gradient(88% 58% at 54% 96%, rgba(255, 255, 255, 0.2) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0) 54%, rgba(10, 14, 18, 0.44) 100%),
+    linear-gradient(176deg, rgba(124, 138, 152, 0.22) 0%, rgba(44, 52, 60, 0.46) 52%, rgba(62, 72, 82, 0.36) 100%);
+  --key-num-bg:
+    radial-gradient(88% 58% at 54% 96%, rgba(255, 255, 255, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.04) 54%, rgba(10, 14, 18, 0.4) 100%),
+    linear-gradient(176deg, rgba(146, 162, 176, 0.28) 0%, rgba(56, 66, 76, 0.5) 52%, rgba(76, 88, 98, 0.4) 100%);
+  --key-ans-bg:
+    radial-gradient(88% 58% at 54% 96%, rgba(255, 255, 255, 0.22) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.02) 54%, rgba(10, 14, 18, 0.44) 100%),
+    linear-gradient(176deg, rgba(134, 148, 162, 0.25) 0%, rgba(48, 57, 66, 0.48) 52%, rgba(68, 78, 88, 0.38) 100%);
+  --key-mode-bg:
+    radial-gradient(88% 58% at 54% 96%, rgba(210, 232, 244, 0.2) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0) 54%, rgba(10, 14, 18, 0.46) 100%),
+    linear-gradient(176deg, rgba(104, 128, 146, 0.24) 0%, rgba(36, 48, 58, 0.5) 52%, rgba(54, 68, 80, 0.4) 100%);
+  --key-shift-bg:
+    radial-gradient(88% 58% at 54% 96%, rgba(253, 224, 130, 0.22) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(217, 119, 6, 0.06) 54%, rgba(16, 12, 6, 0.46) 100%),
+    linear-gradient(176deg, rgba(176, 126, 42, 0.3) 0%, rgba(76, 52, 16, 0.54) 52%, rgba(108, 76, 24, 0.42) 100%);
+  --key-alpha-bg:
+    radial-gradient(88% 58% at 54% 96%, rgba(253, 164, 175, 0.22) 0%, transparent 66%),
+    radial-gradient(ellipse at 50% 48%, rgba(225, 29, 72, 0.06) 54%, rgba(18, 8, 12, 0.46) 100%),
+    linear-gradient(176deg, rgba(172, 54, 78, 0.3) 0%, rgba(74, 22, 34, 0.54) 52%, rgba(108, 32, 50, 0.42) 100%);
+  --key-action-bg:
+    radial-gradient(88% 60% at 54% 96%, rgba(255, 160, 172, 0.34) 0%, transparent 68%),
+    radial-gradient(ellipse at 50% 48%, rgba(206, 26, 48, 0.46) 46%, rgba(92, 10, 22, 0.72) 100%),
+    linear-gradient(174deg, rgba(238, 68, 88, 0.54) 0%, rgba(164, 18, 38, 0.74) 50%, rgba(128, 14, 30, 0.78) 100%);
+  --key-action-ink: #fff5f5;
+  --key-equals-bg:
+    radial-gradient(88% 60% at 54% 96%, rgba(184, 242, 206, 0.32) 0%, transparent 68%),
+    radial-gradient(ellipse at 50% 48%, rgba(74, 146, 106, 0.34) 46%, rgba(18, 46, 30, 0.68) 100%),
+    linear-gradient(174deg, rgba(112, 178, 138, 0.46) 0%, rgba(44, 102, 70, 0.64) 50%, rgba(56, 120, 84, 0.68) 100%);
+  --key-equals-ink: #f2fbf6;
 
   --key-dome-sheen: none;
-  --key-dome-opacity: 0;
-  --key-dome-active-opacity: 0;
-  --key-press-glow: rgba(56, 189, 248, 0.2);
+  --key-dome-opacity: 1;
+  --key-dome-active-opacity: 1;
+  --key-press-glow: rgba(255, 255, 255, 0.38);
+  --key-press-bloom: rgba(255, 255, 255, 0.28);
 
-  --key-border: rgba(255, 255, 255, 0.14);
+  --key-border: rgba(255, 255, 255, 0.18);
   --key-outer-ring: transparent;
-  --key-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --key-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --key-flat-hover: rgba(52, 68, 88, 0.92);
+  --key-highlight:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.34);
+  --key-shadow:
+    0 8px 18px -4px rgba(0, 0, 0, 0.48),
+    0 2px 5px rgba(0, 0, 0, 0.34);
+  --key-active-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.56),
+    0 0 16px rgba(255, 255, 255, 0.26);
+  --key-flat-hover: rgba(74, 86, 98, 0.72);
 
   --legend-shift: #fbbf24;
   --legend-alpha: #fb7185;
-  --accent-cyan: #38bdf8;
-  --accent-cyan-soft: rgba(56, 189, 248, 0.16);
+  --accent-cyan: #7dd3fc;
+  --accent-cyan-soft: rgba(125, 211, 252, 0.16);
 
-  --drawer-bg: rgba(18, 26, 36, 0.96);
+  --drawer-bg: rgba(31, 38, 44, 0.94);
 }
 
 *,
@@ -1423,6 +1686,305 @@ body,
   cursor: pointer;
   font-weight: 700;
   padding: 0 2px;
+}
+
+/* ==========================================================================
+   Optical Liquid Glass Physics (Strictly Scoped to [data-skin='liquid'])
+   ========================================================================== */
+@property --liquid-active-shift {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.liquid-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-skin='liquid'] .calc-shell::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      58% 46% at var(--mx, 28%) var(--my, 16%),
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(255, 255, 255, 0.14) 38%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 38% at 84% 88%,
+      rgba(255, 255, 255, 0.24) 0%,
+      transparent 72%
+    );
+  filter: url(#liquid-caustic-refract);
+  opacity: 0.72;
+}
+
+[data-skin='liquid'][data-theme='dark'] .calc-shell::before,
+.skin-liquid.theme-dark .calc-shell::before {
+  background:
+    radial-gradient(
+      58% 46% at var(--mx, 28%) var(--my, 16%),
+      rgba(216, 232, 244, 0.18) 0%,
+      rgba(160, 184, 204, 0.06) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 38% at 84% 88%,
+      rgba(255, 255, 255, 0.09) 0%,
+      transparent 72%
+    );
+  opacity: 0.85;
+}
+
+[data-skin='liquid'] .calc-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.2px;
+  border-radius: inherit;
+  background: var(--liquid-rim-neutral);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-skin='liquid'] .calc-header,
+[data-skin='liquid'] .lcd-shell,
+[data-skin='liquid'] .keypad-root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-skin='liquid'] .casio-key,
+[data-skin='liquid'] .top-pill,
+[data-skin='liquid'] .replay-dpad {
+  overflow: visible;
+  border-color: transparent;
+  backdrop-filter: blur(7px) saturate(135%);
+  -webkit-backdrop-filter: blur(7px) saturate(135%);
+}
+
+[data-skin='liquid'] .casio-key {
+  transition:
+    transform 0.24s cubic-bezier(0.28, 1.45, 0.54, 1),
+    box-shadow 0.18s ease,
+    filter 0.16s ease;
+}
+
+[data-skin='liquid'] .top-pill {
+  transition:
+    transform 0.22s cubic-bezier(0.28, 1.45, 0.54, 1),
+    box-shadow 0.16s ease,
+    filter 0.14s ease;
+}
+
+[data-skin='liquid'] .casio-key::before,
+[data-skin='liquid'] .top-pill::before,
+[data-skin='liquid'] .replay-dpad::before {
+  inset: -1px;
+  padding: 1.15px;
+  border-radius: inherit;
+  background: var(--key-rim, var(--liquid-rim-neutral));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 1;
+  z-index: 2;
+  transform: none;
+  transition: filter 0.14s ease, opacity 0.14s ease;
+}
+
+[data-skin='liquid'] .casio-key::after {
+  inset: 0;
+  border-radius: inherit;
+  transform: none;
+  background:
+    radial-gradient(circle at 50% 56%, var(--key-press-glow) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 55%, rgba(255, 255, 255, 0.18) 100%);
+  transition: opacity 0.22s ease-out;
+}
+
+[data-skin='liquid'] .casio-key:hover,
+[data-skin='liquid'] .top-pill:hover {
+  filter: brightness(1.04);
+}
+
+[data-skin='liquid'] .casio-key:active {
+  --liquid-active-shift: 20deg;
+  transform: translateY(1.25px) scale(0.974);
+  box-shadow: var(--key-highlight), var(--key-active-shadow);
+  transition:
+    transform 0.055s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.06s ease;
+}
+
+[data-skin='liquid'] .top-pill:active {
+  --liquid-active-shift: 20deg;
+  transform: translateY(1px) scale(0.97);
+  box-shadow: var(--key-highlight), var(--key-active-shadow);
+  transition:
+    transform 0.055s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.06s ease;
+}
+
+[data-skin='liquid'] .casio-key:active::before,
+[data-skin='liquid'] .top-pill:active::before {
+  transform: none;
+  filter: brightness(1.22);
+  opacity: 1;
+}
+
+[data-skin='liquid'] .casio-key:active::after {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.045s ease-out;
+}
+
+[data-skin='liquid'] .casio-key.variant-action {
+  --key-rim: var(--liquid-rim-action);
+  --key-press-glow: rgba(255, 130, 148, 0.48);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 240, 242, 0.56),
+    inset 0 -1.5px 3.5px rgba(104, 8, 24, 0.32),
+    0 6px 14px -3px rgba(190, 22, 46, 0.3),
+    0 2px 4px rgba(136, 12, 32, 0.18);
+}
+
+[data-skin='liquid'][data-theme='dark'] .casio-key.variant-action,
+.skin-liquid.theme-dark .casio-key.variant-action {
+  --key-press-glow: rgba(251, 113, 133, 0.44);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 220, 226, 0.28),
+    inset 0 -2px 5px rgba(40, 4, 12, 0.5),
+    0 8px 18px -4px rgba(136, 12, 34, 0.48),
+    0 2px 5px rgba(0, 0, 0, 0.36);
+}
+
+[data-skin='liquid'] .casio-key.variant-action:active {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 240, 242, 0.56),
+    inset 0 -1.5px 3.5px rgba(104, 8, 24, 0.32),
+    0 2px 6px rgba(136, 12, 32, 0.28),
+    0 0 16px rgba(244, 63, 94, 0.46);
+}
+
+[data-skin='liquid'] .casio-key.variant-equals {
+  --key-rim: var(--liquid-rim-equals);
+  --key-press-glow: rgba(167, 234, 186, 0.54);
+  border-color: transparent;
+}
+
+[data-skin='liquid'][data-theme='dark'] .casio-key.variant-equals,
+.skin-liquid.theme-dark .casio-key.variant-equals {
+  --key-press-glow: rgba(110, 212, 152, 0.38);
+}
+
+[data-skin='liquid'] .casio-key.variant-equals:active {
+  box-shadow:
+    var(--key-highlight),
+    0 2px 6px rgba(18, 56, 32, 0.2),
+    0 0 14px rgba(134, 212, 160, 0.45);
+}
+
+[data-skin='liquid'] .casio-key.variant-shift {
+  --key-rim: var(--liquid-rim-shift-key);
+  --key-press-glow: rgba(251, 191, 36, 0.42);
+}
+
+[data-skin='liquid'] .casio-key.variant-alpha {
+  --key-rim: var(--liquid-rim-alpha-key);
+  --key-press-glow: rgba(251, 113, 133, 0.42);
+}
+
+[data-skin='liquid'] .casio-key.modifier-lit {
+  border-color: transparent;
+  --key-rim: var(--liquid-rim-active);
+  box-shadow:
+    0 0 0 1.5px var(--accent-cyan),
+    0 0 14px var(--accent-cyan-soft),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='liquid'] .casio-key.variant-shift.modifier-lit {
+  --key-rim: var(--liquid-rim-shift-key);
+  box-shadow:
+    0 0 0 1.5px var(--legend-shift),
+    0 0 14px rgba(251, 191, 36, 0.32),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='liquid'] .casio-key.variant-alpha.modifier-lit {
+  --key-rim: var(--liquid-rim-alpha-key);
+  box-shadow:
+    0 0 0 1.5px var(--legend-alpha),
+    0 0 14px rgba(251, 113, 133, 0.32),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='liquid'] .casio-key.var-target {
+  border-color: transparent;
+  --key-rim: var(--liquid-rim-shift-key);
+  box-shadow:
+    0 0 0 1.5px var(--legend-shift),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='liquid'] .casio-key.wake-ready {
+  border-color: transparent;
+  --key-rim: var(--liquid-rim-active);
+  box-shadow:
+    0 0 0 1.5px var(--accent-cyan),
+    0 0 16px var(--accent-cyan-soft),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='liquid'] .top-pill.active {
+  border-color: transparent;
+  --key-rim: var(--liquid-rim-active);
+  box-shadow:
+    0 0 0 1.25px var(--accent-cyan),
+    0 0 10px var(--accent-cyan-soft),
+    var(--key-highlight),
+    var(--key-shadow);
+}
+
+[data-skin='liquid'][data-theme='light'] .casio-key.variant-equals .key-hint-overlay,
+.skin-liquid.theme-light .casio-key.variant-equals .key-hint-overlay {
+  color: rgba(18, 56, 32, 0.86);
+}
+
+[data-skin='liquid'][data-theme='light'] .lcd-badge.badge-shift.active,
+.skin-liquid.theme-light .lcd-badge.badge-shift.active {
+  color: #ffffff;
+}
+
+[data-skin='liquid'] .copy-toast {
+  color: var(--bg-solid);
 }
 
 /* Narrow 320px-390px Surface Split-Screen & Compact Phones */
