@@ -28,10 +28,12 @@ interface TooltipState {
   spec: CasioKeySpec;
 }
 
-function triggerHaptic(durationMs = 7): void {
+const HAPTIC_TICK_MS = 1;
+
+function triggerHaptic(): void {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(durationMs);
+      navigator.vibrate(HAPTIC_TICK_MS);
     }
   } catch {
     // Ignore on platforms without vibration support
@@ -126,21 +128,20 @@ export const Keypad: React.FC<KeypadProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>, spec: CasioKeySpec) => {
-    if (e.button === undefined || e.button <= 0) {
-      triggerHaptic(7);
+    if ((!poweredOff || spec.id === 'ON') && (e.button === undefined || e.button <= 0)) {
+      triggerHaptic();
     }
     clearTimer();
     longPressedRef.current = false;
     longPressTimerRef.current = window.setTimeout(() => {
       longPressedRef.current = true;
-      triggerHaptic(5);
       setTooltip({ spec });
     }, 440);
   };
 
   const handleDpadPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.button === undefined || e.button <= 0) {
-      triggerHaptic(7);
+    if (!poweredOff && (e.button === undefined || e.button <= 0)) {
+      triggerHaptic();
     }
   };
 

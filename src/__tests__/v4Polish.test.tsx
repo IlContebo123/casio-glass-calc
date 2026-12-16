@@ -251,7 +251,7 @@ describe('v4 Polish: Solid skin, big keycaps, RCL/STO toggle & memory overlay, w
     expect(execSpy).toHaveBeenCalledWith('moveToNextChar');
   });
 
-  it('triggers subtle Gboard-style haptics (7ms on pointerdown, 5ms on long-press tooltip, none on click)', () => {
+  it('triggers a single Gboard-style 1ms haptic micro-tick once per tap or hold (never twice on hold)', () => {
     vi.useFakeTimers();
     const vibrateMock = vi.fn(() => true);
     Object.defineProperty(navigator, 'vibrate', {
@@ -266,7 +266,7 @@ describe('v4 Polish: Solid skin, big keycaps, RCL/STO toggle & memory overlay, w
 
     fireEvent.pointerDown(btn7, { button: 0 });
     expect(vibrateMock).toHaveBeenCalledTimes(1);
-    expect(vibrateMock).toHaveBeenLastCalledWith(7);
+    expect(vibrateMock).toHaveBeenLastCalledWith(1);
 
     fireEvent.pointerUp(btn7);
     fireEvent.click(btn7);
@@ -274,20 +274,21 @@ describe('v4 Polish: Solid skin, big keycaps, RCL/STO toggle & memory overlay, w
 
     fireEvent.pointerDown(dpadLeft, { button: 0 });
     expect(vibrateMock).toHaveBeenCalledTimes(2);
-    expect(vibrateMock).toHaveBeenLastCalledWith(7);
+    expect(vibrateMock).toHaveBeenLastCalledWith(1);
 
-    // Long-press triggers 5ms tick and shows tooltip
+    // Holding a key fires only the initial pointerdown 1ms tick (no second tick on tooltip)
     const sinBtn = container.querySelector('[data-key="SIN"]')!;
     fireEvent.pointerDown(sinBtn, { button: 0 });
     expect(vibrateMock).toHaveBeenCalledTimes(3);
-    expect(vibrateMock).toHaveBeenLastCalledWith(7);
+    expect(vibrateMock).toHaveBeenLastCalledWith(1);
 
     act(() => {
       vi.advanceTimersByTime(440);
     });
     expect(screen.getByRole('tooltip')).toBeInTheDocument();
-    expect(vibrateMock).toHaveBeenCalledTimes(4);
-    expect(vibrateMock).toHaveBeenLastCalledWith(5);
+    fireEvent.pointerUp(sinBtn);
+    fireEvent.click(sinBtn);
+    expect(vibrateMock).toHaveBeenCalledTimes(3);
   });
 
   it('suppresses Android soft keyboard popup on background/resume even with non-empty LCD', () => {
@@ -401,30 +402,35 @@ describe('v4 Polish: Solid skin, big keycaps, RCL/STO toggle & memory overlay, w
     expect(replayPad).not.toHaveClass('is-dpad-pressed');
   });
 
-  it('renders math-styled SVG glyphs on INTEGRAL, DMS, INV, MPLUS, ENG, RPAREN, CALC and softens SETUP/SOLVE/STO legends', () => {
+  it('renders math-styled SVG glyphs on INTEGRAL, DMS, NEG, SD, INV, MPLUS, ENG, RPAREN, CALC and balances SETUP/SOLVE/STO legends', () => {
     const { container } = render(<App />);
 
     const cell = (key: string) => container.querySelector(`[data-key="${key}"]`)!.parentElement!;
 
-    // Non-overlapping derivative & widened integral SVGs + alpha ':' SVG
+    // Non-overlapping derivative & widened integral SVGs + intermediate alpha ':' SVG
     expect(cell('INTEGRAL').querySelector('.key-primary svg.primary-glyph')?.getAttribute('viewBox')).toBe('0 0 35 18');
     expect(cell('INTEGRAL').querySelector('.legend-shift svg.legend-glyph')?.getAttribute('viewBox')).toBe('0 0 38 17');
-    expect(cell('INTEGRAL').querySelector('.legend-alpha svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('INTEGRAL').querySelector('.legend-alpha svg.legend-glyph')?.getAttribute('viewBox')).toBe('0 0 6.4 15');
 
-    // Evenly spaced DMS ring + 3 prime commas
+    // Grouped DMS ring + ', ,,' prime commas matching upper-deck trig weight
     const dmsSvg = cell('DMS').querySelector('.key-primary svg.primary-glyph')!;
-    expect(dmsSvg.querySelectorAll('circle')).toHaveLength(1);
+    expect(dmsSvg.getAttribute('viewBox')).toBe('0 0 31.2 17');
+    const dmsCircle = dmsSvg.querySelectorAll('circle');
+    expect(dmsCircle).toHaveLength(1);
+    expect(dmsCircle[0]).toHaveAttribute('stroke-width', '1.62');
     expect(dmsSvg.querySelectorAll('path')).toHaveLength(3);
 
-    // Math-style SVG legends & M+ primary
+    // Math-style SVG legends & upper-deck keycap viewBoxes
+    expect(cell('NEG').querySelector('.key-primary svg.primary-glyph')?.getAttribute('viewBox')).toBe('0 0 28 17');
+    expect(cell('SD').querySelector('.key-primary svg.primary-glyph')?.getAttribute('viewBox')).toBe('0 0 32.5 17');
     expect(cell('INV').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
-    expect(cell('MPLUS').querySelector('.key-primary svg.primary-glyph')).toBeInTheDocument();
-    expect(cell('MPLUS').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
-    expect(cell('ENG').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('MPLUS').querySelector('.key-primary svg.primary-glyph')?.getAttribute('viewBox')).toBe('0 0 26.5 17');
+    expect(cell('MPLUS').querySelector('.legend-shift svg.legend-glyph')?.getAttribute('viewBox')).toBe('0 0 23.5 15');
+    expect(cell('ENG').querySelector('.legend-shift svg.legend-glyph')?.getAttribute('viewBox')).toBe('0 0 17 15');
     expect(cell('RPAREN').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
-    expect(cell('CALC').querySelector('.legend-alpha svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('CALC').querySelector('.legend-alpha svg.legend-glyph')?.getAttribute('viewBox')).toBe('0 0 10.5 15');
 
-    // Lighter SETUP / SOLVE / STO word legends
+    // SETUP / SOLVE / STO smaller-point word legends matching MODE/ON stroke weight
     expect(cell('MODE').querySelector('.legend-shift')).toHaveClass('legend-word-light');
     expect(cell('CALC').querySelector('.legend-shift')).toHaveClass('legend-word-light');
     expect(cell('RCL').querySelector('.legend-shift')).toHaveClass('legend-word-light');

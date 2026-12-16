@@ -1608,8 +1608,8 @@ body,
 
 .legend-shift.legend-word-light {
   font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 670;
+  letter-spacing: 0.015em;
 }
 
 .legend-alpha {
@@ -2534,7 +2534,7 @@ body,
 }
 
 [data-skin='solid'] .legend-shift.legend-word-light {
-  font-weight: 540;
+  font-weight: 600;
 }
 
 [data-skin='solid'] .key-primary {
@@ -2549,6 +2549,24 @@ body,
 
 [data-skin='solid'] .sci-grid .key-primary {
   font-weight: 510;
+}
+
+[data-skin='solid'] [data-key='NEG'] .primary-glyph path,
+[data-skin='solid'] [data-key='DMS'] .primary-glyph circle,
+[data-skin='solid'] [data-key='MPLUS'] .primary-glyph path {
+  stroke-width: 1.48;
+}
+
+[data-skin='solid'] [data-key='NEG'] .primary-glyph line {
+  stroke-width: 1.55;
+}
+
+[data-skin='solid'] [data-key='SD'] .primary-glyph path {
+  stroke-width: 1.35;
+}
+
+[data-skin='solid'] .key-cell:has([data-key='MPLUS']) .legend-shift .legend-glyph line {
+  stroke-width: 1.52;
 }
 
 [data-skin='solid'] .control-deck .key-primary {

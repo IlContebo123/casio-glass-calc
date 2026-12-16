@@ -124,21 +124,21 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'neg':
       return (
-        <svg className={cls} viewBox="0 0 28 18" aria-hidden="true">
+        <svg className={cls} viewBox="0 0 28 17" aria-hidden="true">
           <path
-            d="M7.2 2.4C4.2 5.4 4.2 12.6 7.2 15.6M20.8 2.4C23.8 5.4 23.8 12.6 20.8 15.6"
+            d="M7.3 2.1C4.1 5.1 4.1 11.9 7.3 14.9M20.7 2.1C23.9 5.1 23.9 11.9 20.7 14.9"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.65"
             strokeLinecap="round"
           />
           <line
-            x1="9.6"
-            y1="9"
-            x2="18.4"
-            y2="9"
+            x1="9.7"
+            y1="8.5"
+            x2="18.3"
+            y2="8.5"
             stroke="currentColor"
-            strokeWidth="1.6"
+            strokeWidth="1.72"
             strokeLinecap="round"
           />
         </svg>
@@ -146,19 +146,19 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'dms':
       return (
-        <svg className={cls} viewBox="0 0 31.6 18" aria-hidden="true">
+        <svg className={cls} viewBox="0 0 31.2 17" aria-hidden="true">
           <circle
             cx="5.0"
-            cy="8.0"
-            r="2.3"
+            cy="8.1"
+            r="2.55"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.45"
+            strokeWidth="1.62"
           />
-          {[13.8, 21.0, 28.2].map((cx) => (
+          {[15.0, 23.3, 27.8].map((cx) => (
             <path
               key={cx}
-              d={`M ${cx} 5.35 A 1.35 1.35 0 1 1 ${cx - 1.15} 7.4 C ${cx - 0.35} 7.7, ${cx - 0.45} 9.4, ${cx - 1.45} 10.9 C ${cx - 1.65} 11.2, ${cx - 1.25} 11.65, ${cx - 0.85} 11.4 C ${cx + 0.7} 10.35, ${cx + 1.35} 8.55, ${cx + 1.35} 6.7 A 1.35 1.35 0 0 0 ${cx} 5.35 Z`}
+              d={`M ${cx + 1.52} 6.32 A 1.52 1.52 0 1 0 ${cx - 0.48} 7.76 C ${cx - 0.12} 8.5, ${cx - 0.48} 10.0, ${cx - 1.42} 11.25 C ${cx - 1.68} 11.6, ${cx - 1.16} 12.1, ${cx - 0.68} 11.76 C ${cx + 0.82} 10.62, ${cx + 1.52} 8.5, ${cx + 1.52} 6.32 Z`}
               fill="currentColor"
             />
           ))}
@@ -395,19 +395,31 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'sd':
       return (
-        <svg className={cls} viewBox="0 0 30 17" aria-hidden="true">
-          <text x="1" y="13" fontSize="12" fontWeight="640" fontFamily="ui-sans-serif, system-ui" fill="currentColor">
+        <svg className={cls} viewBox="0 0 32.5 17" aria-hidden="true">
+          <text
+            x="0.8"
+            y="13.3"
+            fontSize="13.12"
+            style={{ fontFamily: 'var(--font-ui)' }}
+            fill="currentColor"
+          >
             S
           </text>
           <path
-            d="M10.2 6.5 L18.8 6.5 M16.4 4.2 L19.1 6.5 L16.4 8.8 M18.8 11 L10.2 11 M12.6 8.7 L9.9 11 L12.6 13.3"
+            d="M11.0 6.3 L20.0 6.3 M17.5 3.9 L20.3 6.3 L17.5 8.7 M20.0 11.1 L11.0 11.1 M13.5 8.7 L10.7 11.1 L13.5 13.5"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.35"
+            strokeWidth="1.48"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <text x="20.8" y="13" fontSize="12" fontWeight="640" fontFamily="ui-sans-serif, system-ui" fill="currentColor">
+          <text
+            x="22.1"
+            y="13.3"
+            fontSize="13.12"
+            style={{ fontFamily: 'var(--font-ui)' }}
+            fill="currentColor"
+          >
             D
           </text>
         </svg>
@@ -435,45 +447,19 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'mPlus':
       return (
-        <svg className={cls} viewBox="0 0 24.5 17" aria-hidden="true">
+        <svg className={cls} viewBox="0 0 26.5 17" aria-hidden="true">
           <text
-            x="1.2"
-            y="13.2"
-            fontSize="11.8"
-            fontWeight="580"
-            fontFamily="var(--font-ui), ui-sans-serif, system-ui"
+            x="1.0"
+            y="13.3"
+            fontSize="13.12"
+            style={{ fontFamily: 'var(--font-ui)' }}
             fill="currentColor"
           >
             M
           </text>
           <path
-            d="M18.8 5.1V12.5M15.1 8.8H22.5"
+            d="M20.2 4.6V12.6M16.2 8.6H24.2"
             fill="none"
-            stroke="currentColor"
-            strokeWidth="1.55"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
-
-    case 'mMinus':
-      return (
-        <svg className={cls} viewBox="0 0 24.5 16" aria-hidden="true">
-          <text
-            x="1.0"
-            y="12.6"
-            fontSize="11.2"
-            fontWeight="640"
-            fontFamily="var(--font-ui), ui-sans-serif, system-ui"
-            fill="currentColor"
-          >
-            M
-          </text>
-          <line
-            x1="14.8"
-            y1="8.4"
-            x2="22.4"
-            y2="8.4"
             stroke="currentColor"
             strokeWidth="1.65"
             strokeLinecap="round"
@@ -481,14 +467,38 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
         </svg>
       );
 
+    case 'mMinus':
+      return (
+        <svg className={cls} viewBox="0 0 23.5 15" aria-hidden="true">
+          <text
+            x="0.8"
+            y="11.8"
+            fontSize="11.36"
+            style={{ fontFamily: 'var(--font-ui)' }}
+            fill="currentColor"
+          >
+            M
+          </text>
+          <line
+            x1="14.2"
+            y1="7.7"
+            x2="21.8"
+            y2="7.7"
+            stroke="currentColor"
+            strokeWidth="1.68"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
     case 'engLeft':
       return (
-        <svg className={cls} viewBox="0 0 20 15" aria-hidden="true">
+        <svg className={cls} viewBox="0 0 17 15" aria-hidden="true">
           <path
-            d="M16.8 7.5H3.6M8.2 3.5L3.4 7.5L8.2 11.5"
+            d="M13.9 7.5H3.1M6.9 4.4L3.0 7.5L6.9 10.6"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.85"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -507,12 +517,12 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'alphaEq':
       return (
-        <svg className={cls} viewBox="0 0 14 15" aria-hidden="true">
+        <svg className={cls} viewBox="0 0 10.5 15" aria-hidden="true">
           <path
-            d="M2.0 5.4H12.0M2.0 9.8H12.0"
+            d="M1.45 5.9H9.05M1.45 9.3H9.05"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.85"
+            strokeWidth="1.5"
             strokeLinecap="round"
           />
         </svg>
@@ -520,9 +530,9 @@ export const MathKeyGlyph: React.FC<MathKeyGlyphProps> = ({ name, className }) =
 
     case 'alphaColon':
       return (
-        <svg className={cls} viewBox="0 0 8 15" aria-hidden="true">
-          <circle cx="4" cy="4.6" r="1.55" fill="currentColor" />
-          <circle cx="4" cy="10.4" r="1.55" fill="currentColor" />
+        <svg className={cls} viewBox="0 0 6.4 15" aria-hidden="true">
+          <circle cx="3.2" cy="5.35" r="1.18" fill="currentColor" />
+          <circle cx="3.2" cy="9.85" r="1.18" fill="currentColor" />
         </svg>
       );
   }
