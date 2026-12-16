@@ -62,14 +62,14 @@ describe('Casio Glass Calc UI Integration', () => {
     expect(container.querySelector('.theme-dark')).toBeInTheDocument();
 
     const skinBtn = screen.getByRole('button', { name: /Skin:/i });
-    expect(skinBtn).toHaveTextContent('Aqua');
-    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
-    fireEvent.click(skinBtn);
     expect(skinBtn).toHaveTextContent('Liquid');
     expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
     fireEvent.click(skinBtn);
-    expect(skinBtn).toHaveTextContent('Aqua');
-    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
+    expect(skinBtn).toHaveTextContent('Solid');
+    expect(container.querySelector('.app-viewport[data-skin="solid"]')).toBeInTheDocument();
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Liquid');
+    expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mini' }));
     expect(container.querySelector('.calc-shell.is-compact')).toBeInTheDocument();

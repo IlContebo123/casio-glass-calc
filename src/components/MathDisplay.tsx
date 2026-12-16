@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import type { MathfieldElement } from 'mathlive';
 import { ensureMathLiveConfigured, renderLatexMarkupSafe } from '../lib/mathliveSetup';
 import type { useCalculator } from '../state/useCalculator';
-import type { EqnType, StatType } from '../math/types';
+import type { EqnType, SetupState, StatType, StoredValue, VarName } from '../math/types';
 import { formatDecimalOutput } from '../math/evaluator';
 
 ensureMathLiveConfigured();
@@ -11,6 +11,29 @@ type CalcStore = ReturnType<typeof useCalculator>;
 
 interface MathDisplayProps {
   calc: CalcStore;
+}
+
+const MEMORY_DISPLAY_ORDER: ReadonlyArray<VarName | 'Ans'> = [
+  'A',
+  'B',
+  'C',
+  'D',
+  'E',
+  'F',
+  'X',
+  'Y',
+  'M',
+  'Ans',
+];
+
+function formatMemoryCellValue(stored: StoredValue, setup: SetupState): string {
+  if (setup.ioMode === 'MthIO' && stored.exact?.kind === 'surd') {
+    const exactStr = stored.exact.value.toPlainString(setup.fractionFormat === 'ab/c');
+    if (exactStr.length <= 14) {
+      return exactStr;
+    }
+  }
+  return formatDecimalOutput(stored.decimal, setup.numberFormat).plain;
 }
 
 const STAT_TYPE_ITEMS: Array<{ type: StatType; label: string; formula: string }> = [
@@ -36,8 +59,49 @@ function StaticMath({ latex, className }: { latex: string; className?: string })
   return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+function isCoarsePointerDevice(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    if (window.matchMedia('(pointer: coarse)').matches) return true;
+    return window.matchMedia('(any-pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches;
+  } catch {
+    return false;
+  }
+}
+
+function enforceNoSoftKeyboard(mf: MathfieldElement): void {
+  try {
+    if ('mathVirtualKeyboardPolicy' in mf) {
+      mf.mathVirtualKeyboardPolicy = 'manual';
+    }
+    mf.setAttribute('math-virtual-keyboard-policy', 'manual');
+    mf.setAttribute('virtualkeyboardpolicy', 'manual');
+    mf.setAttribute('inputmode', 'none');
+    const sinks = mf.shadowRoot?.querySelectorAll?.(
+      '[contenteditable], textarea, input, [part="keyboard-sink"]',
+    );
+    sinks?.forEach((node) => {
+      node.setAttribute('inputmode', 'none');
+      node.setAttribute('virtualkeyboardpolicy', 'manual');
+    });
+  } catch {
+    // ignore in stripped DOM
+  }
+}
+
+function blurMathFieldSink(mf: MathfieldElement): void {
+  try {
+    const shadowActive = mf.shadowRoot?.activeElement as HTMLElement | null;
+    shadowActive?.blur?.();
+    (mf as unknown as HTMLElement).blur?.();
+  } catch {
+    // ignore
+  }
+}
+
 export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
   const mfRef = useRef<MathfieldElement | null>(null);
+  const resumeSuppressFocusUntilRef = useRef<number>(0);
   const {
     mode,
     setup,
@@ -56,6 +120,11 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     hyp,
     stoPending,
     rclPending,
+    memoryOverlayOpen,
+    toggleMemoryOverlay,
+    closeMemoryOverlay,
+    handleStoreVariable,
+    handleRecallVariable,
     overlay,
     setOverlay,
     errorState,
@@ -86,6 +155,8 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     commitPromptStep,
   } = calc;
 
+  const showMemoryOverlay = !poweredOff && !errorState && (stoPending || rclPending || memoryOverlayOpen);
+
   const isMathEditorVisible =
     !poweredOff &&
     !errorState &&
@@ -106,12 +177,8 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     ensureMathLiveConfigured();
 
     // Guarded configuration for real MathLive WebComponent (safe if jsdom)
+    enforceNoSoftKeyboard(mf);
     try {
-      if ('mathVirtualKeyboardPolicy' in mf) {
-        mf.mathVirtualKeyboardPolicy = 'manual';
-      }
-      mf.setAttribute('virtualkeyboardpolicy', 'manual');
-      mf.setAttribute('inputmode', 'none');
       if ('menuItems' in mf) {
         mf.menuItems = [];
       }
@@ -135,10 +202,25 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     }
 
     const focusMathField = () => {
+      enforceNoSoftKeyboard(mf);
+      if (document.visibilityState === 'hidden') return;
+      if (isCoarsePointerDevice() && Date.now() < resumeSuppressFocusUntilRef.current) {
+        return;
+      }
       try {
         (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
       } catch {
         mf.focus?.();
+      }
+    };
+
+    const handleFocusIn = () => {
+      enforceNoSoftKeyboard(mf);
+      if (
+        isCoarsePointerDevice() &&
+        (document.visibilityState === 'hidden' || Date.now() < resumeSuppressFocusUntilRef.current)
+      ) {
+        blurMathFieldSink(mf);
       }
     };
 
@@ -159,14 +241,27 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     };
 
     const handleKeyDownCapture = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' || (e.key === '=' && !alpha && !e.ctrlKey && !e.metaKey && !e.altKey)) {
         e.preventDefault();
+        e.stopPropagation();
         pressKey('EQ');
         return;
       }
       if (e.key === 'Escape') {
         e.preventDefault();
         pressKey('AC');
+        return;
+      }
+      if (
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        pressKey(e.key === 'ArrowLeft' ? 'LEFT' : 'RIGHT');
         return;
       }
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && (justEvaluated || exprLatex.trim() === '')) {
@@ -177,18 +272,6 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       }
       if (!justEvaluated) return;
 
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        e.stopPropagation();
-        pressKey('LEFT');
-        return;
-      }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        e.stopPropagation();
-        pressKey('RIGHT');
-        return;
-      }
       if (e.key === 'Backspace') {
         clearStaleResult();
         return;
@@ -239,6 +322,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
     mf.addEventListener('input', handleInput);
     mf.addEventListener('keydown', handleKeyDownCapture, true);
+    mf.addEventListener('focusin', handleFocusIn);
 
     editorRef.current = {
       insert: (latex: string, opts) => {
@@ -275,13 +359,42 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       moveCursor: (dir) => {
         focusMathField();
         if (typeof mf.executeCommand === 'function') {
+          const hasOffsets = typeof mf.position === 'number' && typeof mf.lastOffset === 'number';
+          const collapsed = 'selectionIsCollapsed' in mf ? mf.selectionIsCollapsed !== false : true;
+
+          if ((dir === 'left' || dir === 'right') && hasOffsets && collapsed && mf.lastOffset > 0) {
+            if (dir === 'left' && mf.position <= 0) {
+              mf.executeCommand('moveToMathfieldEnd');
+              return;
+            }
+            if (dir === 'right' && mf.position >= mf.lastOffset) {
+              mf.executeCommand('moveToMathfieldStart');
+              return;
+            }
+          }
+
           const cmdMap = {
             left: 'moveToPreviousChar',
             right: 'moveToNextChar',
             up: 'moveUp',
             down: 'moveDown',
           } as const;
+          const prevPos = hasOffsets ? mf.position : null;
           mf.executeCommand(cmdMap[dir]);
+
+          if (
+            (dir === 'left' || dir === 'right') &&
+            prevPos !== null &&
+            collapsed &&
+            mf.lastOffset > 0 &&
+            mf.position === prevPos
+          ) {
+            if (dir === 'left' && mf.position <= 0) {
+              mf.executeCommand('moveToMathfieldEnd');
+            } else if (dir === 'right' && mf.position >= mf.lastOffset) {
+              mf.executeCommand('moveToMathfieldStart');
+            }
+          }
         }
       },
       moveToStart: () => {
@@ -326,15 +439,19 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     return () => {
       mf.removeEventListener('input', handleInput);
       mf.removeEventListener('keydown', handleKeyDownCapture, true);
+      mf.removeEventListener('focusin', handleFocusIn);
     };
-  }, [clearStaleResult, editorRef, exprLatex, isMathEditorVisible, justEvaluated, onUserFieldEdit, pressKey, setExprLatex]);
+  }, [alpha, clearStaleResult, editorRef, exprLatex, isMathEditorVisible, justEvaluated, onUserFieldEdit, pressKey, setExprLatex]);
 
-  // Keep MathfieldElement focused & blinking caret active whenever workspace is visible
+  // Keep MathfieldElement focused & blinking caret active on desktop (skip auto-focus on touch/coarse devices)
   useEffect(() => {
     if (!isMathEditorVisible) return;
     const mf = mfRef.current;
     if (!mf) return;
+    enforceNoSoftKeyboard(mf);
+    if (isCoarsePointerDevice() || document.visibilityState === 'hidden') return;
     const t = window.setTimeout(() => {
+      if (isCoarsePointerDevice() || document.visibilityState === 'hidden') return;
       try {
         (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
       } catch {
@@ -342,6 +459,66 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
       }
     }, 0);
     return () => window.clearTimeout(t);
+  }, [isMathEditorVisible]);
+
+  // Suppress Android soft keyboard popup when backgrounding or resuming the installed PWA
+  useEffect(() => {
+    const mf = mfRef.current;
+    if (!mf) return;
+
+    const onVisibilityChange = () => {
+      enforceNoSoftKeyboard(mf);
+      if (document.visibilityState === 'hidden') {
+        resumeSuppressFocusUntilRef.current = Date.now() + 650;
+        blurMathFieldSink(mf);
+      } else if (isCoarsePointerDevice()) {
+        resumeSuppressFocusUntilRef.current = Date.now() + 450;
+        blurMathFieldSink(mf);
+      }
+    };
+
+    const onPageHide = () => {
+      enforceNoSoftKeyboard(mf);
+      resumeSuppressFocusUntilRef.current = Date.now() + 650;
+      blurMathFieldSink(mf);
+    };
+
+    const onPageShow = () => {
+      enforceNoSoftKeyboard(mf);
+      if (isCoarsePointerDevice()) {
+        resumeSuppressFocusUntilRef.current = Date.now() + 450;
+        blurMathFieldSink(mf);
+      }
+    };
+
+    const onWindowBlur = () => {
+      if (isCoarsePointerDevice()) {
+        enforceNoSoftKeyboard(mf);
+        resumeSuppressFocusUntilRef.current = Date.now() + 650;
+        blurMathFieldSink(mf);
+      }
+    };
+
+    const onWindowFocus = () => {
+      enforceNoSoftKeyboard(mf);
+      if (isCoarsePointerDevice()) {
+        resumeSuppressFocusUntilRef.current = Date.now() + 450;
+        blurMathFieldSink(mf);
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('blur', onWindowBlur);
+    window.addEventListener('focus', onWindowFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('blur', onWindowBlur);
+      window.removeEventListener('focus', onWindowFocus);
+    };
   }, [isMathEditorVisible]);
 
   // Global physical keyboard fallback if user clicked empty casing glass instead of math-field
@@ -353,14 +530,21 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.tagName === 'MATH-FIELD' ||
-          Boolean(target.closest('math-field')))
+          (typeof target.closest === 'function' && Boolean(target.closest('math-field'))))
       ) {
         return;
       }
+      const isControlButton =
+        target?.tagName === 'BUTTON' &&
+        !target.classList?.contains('casio-key') &&
+        !target.classList?.contains('dpad-btn');
+      if (isControlButton) return;
+
       const mf = mfRef.current;
       if (!mf || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' || (e.key === '=' && !alpha)) {
         e.preventDefault();
         pressKey('EQ');
         return;
@@ -370,14 +554,33 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         pressKey('AC');
         return;
       }
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey) {
+        e.preventDefault();
+        pressKey(e.key === 'ArrowLeft' ? 'LEFT' : 'RIGHT');
+        return;
+      }
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.shiftKey && (justEvaluated || exprLatex.trim() === '')) {
+        e.preventDefault();
+        pressKey(e.key === 'ArrowUp' ? 'UP' : 'DOWN');
+        return;
+      }
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        pressKey('DEL');
+        return;
+      }
       if (
         /^[0-9+\-*/^().!%a-zA-Z]$/.test(e.key) ||
-        e.key === 'Backspace' ||
-        e.key === 'ArrowLeft' ||
-        e.key === 'ArrowRight' ||
         e.key === 'ArrowUp' ||
         e.key === 'ArrowDown'
       ) {
+        enforceNoSoftKeyboard(mf);
+        if (
+          document.visibilityState === 'hidden' ||
+          (isCoarsePointerDevice() && Date.now() < resumeSuppressFocusUntilRef.current)
+        ) {
+          return;
+        }
         try {
           (mf as unknown as HTMLElement).focus?.({ preventScroll: true });
         } catch {
@@ -387,7 +590,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
     };
     window.addEventListener('keydown', onWinKeyDown);
     return () => window.removeEventListener('keydown', onWinKeyDown);
-  }, [isMathEditorVisible, pressKey]);
+  }, [alpha, exprLatex, isMathEditorVisible, justEvaluated, pressKey]);
 
   // Keep MathfieldElement synchronized when exprLatex updates externally (e.g. history re-insert)
   useEffect(() => {
@@ -407,8 +610,8 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
   return (
     <section className={`lcd-shell ${poweredOff ? 'is-sleeping' : ''}`} aria-label="Calculator Display">
       {/* Top Casio Status Strip */}
-      <div className="lcd-status-bar" role="status" aria-live="polite">
-        <div className="lcd-badges-left">
+      <div className="lcd-status-bar">
+        <div className="lcd-badges-left" role="status" aria-live="polite">
           <span className={`lcd-badge badge-shift ${shift ? 'active' : ''}`}>S</span>
           <span className={`lcd-badge badge-alpha ${alpha ? 'active' : ''}`}>A</span>
           <span className={`lcd-badge ${hyp ? 'active' : ''}`}>HYP</span>
@@ -417,6 +620,18 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           <span className={`lcd-badge ${!memory.M.decimal.isZero() ? 'active' : ''}`}>M</span>
         </div>
         <div className="lcd-badges-right">
+          <button
+            type="button"
+            className={`lcd-mem-toggle ${showMemoryOverlay ? 'active' : ''}`}
+            onMouseDown={keepFocus}
+            onClick={toggleMemoryOverlay}
+            disabled={poweredOff}
+            aria-pressed={showMemoryOverlay}
+            aria-label="Memory variables"
+            title="Show all stored variables (A–F, X, Y, M, Ans)"
+          >
+            MEM
+          </button>
           <span className="lcd-badge active">{setup.angleUnit === 'Deg' ? 'D' : setup.angleUnit === 'Rad' ? 'R' : 'G'}</span>
           {setup.numberFormat.type !== 'Norm' && (
             <span className="lcd-badge active">
@@ -462,8 +677,66 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
+        {showMemoryOverlay && (
+          <div className="lcd-memory-overlay" data-testid="lcd-memory-overlay" role="region" aria-label="Memory Variables">
+            <div className="lcd-memory-header">
+              <span>
+                {stoPending
+                  ? 'STO ▸ Store to Variable'
+                  : rclPending
+                    ? 'RCL ▸ Recall Variable'
+                    : 'MEMORY (A–F, X, Y, M, Ans)'}
+              </span>
+              <button type="button" className="lcd-mini-nav" onMouseDown={keepFocus} onClick={closeMemoryOverlay}>
+                [AC] Close
+              </button>
+            </div>
+            <div className="lcd-memory-grid">
+              {MEMORY_DISPLAY_ORDER.map((reg) => {
+                const stored = memory[reg];
+                const formatted = formatMemoryCellValue(stored, setup);
+                const nonZero = !stored.decimal.isZero();
+                const disabledForSto = stoPending && reg === 'Ans';
+                return (
+                  <button
+                    key={reg}
+                    type="button"
+                    disabled={disabledForSto}
+                    className={`lcd-memory-cell ${nonZero ? 'is-nonzero' : ''}`}
+                    onMouseDown={keepFocus}
+                    onClick={() => {
+                      if (reg === 'Ans') {
+                        if (!stoPending) {
+                          closeMemoryOverlay();
+                          pressKey('ANS');
+                        }
+                        return;
+                      }
+                      if (stoPending) {
+                        handleStoreVariable(reg);
+                      } else {
+                        handleRecallVariable(reg);
+                      }
+                    }}
+                    title={
+                      reg === 'Ans'
+                        ? `Ans = ${formatted}`
+                        : stoPending
+                          ? `Store value into ${reg}`
+                          : `Recall ${reg} (${formatted})`
+                    }
+                  >
+                    <span className="mem-var-name">{reg}</span>
+                    <span className="mem-var-val">{formatted}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Overlay Menus: MODE / SETUP / DRG / CLR / STAT_MENU */}
-        {!poweredOff && !errorState && overlay?.kind === 'MODE' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && overlay?.kind === 'MODE' && (
           <div className="lcd-menu" role="menu" aria-label="MODE Menu">
             <div className="lcd-menu-header">MODE</div>
             <div className="lcd-menu-grid">
@@ -503,7 +776,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && overlay?.kind === 'DRG' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && overlay?.kind === 'DRG' && (
           <div className="lcd-menu" role="menu" aria-label="DRG Angle Unit Menu">
             <div className="lcd-menu-header">
               <span>DRG▸ Angle Unit Override</span>
@@ -528,7 +801,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && overlay?.kind === 'SETUP' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && overlay?.kind === 'SETUP' && (
           <div className="lcd-menu" role="menu" aria-label="SETUP Menu">
             <div className="lcd-menu-header">
               <span>SETUP {overlay.sub ? `› ${overlay.sub}` : `(Page ${overlay.page}/2)`}</span>
@@ -659,7 +932,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && overlay?.kind === 'CLR' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && overlay?.kind === 'CLR' && (
           <div className="lcd-menu" role="menu" aria-label="CLR Menu">
             <div className="lcd-menu-header">CLR (Clear)</div>
             {overlay.confirmTarget ? (
@@ -695,7 +968,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && overlay?.kind === 'STAT_MENU' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && overlay?.kind === 'STAT_MENU' && (
           <div className="lcd-menu" role="menu" aria-label="STAT Menu">
             <div className="lcd-menu-header">
               <span>STAT {overlay.sub ? `› ${overlay.sub}` : ''}</span>
@@ -776,7 +1049,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* CALC / SOLVE Interactive Prompt */}
-        {!poweredOff && !errorState && !overlay && promptFlow && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && promptFlow && (
           <div className="lcd-prompt-flow">
             <div className="lcd-prompt-header">
               <span>{promptFlow.kind === 'SOLVE' ? 'SOLVE for X' : 'CALC'}</span>
@@ -831,7 +1104,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* STAT Mode Screens */}
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'type' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'type' && (
           <div className="lcd-menu" role="menu" aria-label="STAT Type">
             <div className="lcd-menu-header">STAT Type</div>
             <div className="lcd-menu-grid">
@@ -845,7 +1118,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'data' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'STAT' && statState.screen === 'data' && (
           <div className="lcd-table-editor">
             <div className="lcd-prompt-header">
               <span>STAT Data ({STAT_TYPE_ITEMS.find((t) => t.type === statState.type)?.label})</span>
@@ -944,7 +1217,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* EQN Mode Screens */}
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'type' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'type' && (
           <div className="lcd-menu" role="menu" aria-label="EQN Type">
             <div className="lcd-menu-header">EQN Solver</div>
             <div className="lcd-menu-grid single-col">
@@ -958,7 +1231,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'coeff' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'coeff' && (
           <div className="lcd-table-editor">
             <div className="lcd-prompt-header">
               <span>{EQN_TYPE_ITEMS.find((t) => t.type === eqnState.type)?.label}</span>
@@ -1029,7 +1302,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'result' && eqnState.result && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'EQN' && eqnState.screen === 'result' && eqnState.result && (
           <div className="lcd-eqn-results">
             <div className="lcd-prompt-header">
               <span>EQN Solution</span>
@@ -1059,7 +1332,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
         )}
 
         {/* TABLE Range & Results */}
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'range' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'range' && (
           <div className="lcd-table-range">
             <div className="lcd-prompt-header">
               <span>TABLE Range</span>
@@ -1085,7 +1358,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
           </div>
         )}
 
-        {!poweredOff && !errorState && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'result' && (
+        {!poweredOff && !errorState && !showMemoryOverlay && !overlay && !promptFlow && mode === 'TABLE' && tableState.screen === 'result' && (
           <div className="lcd-table-editor">
             <div className="lcd-prompt-header">
               <span>TABLE f(X)</span>
@@ -1126,7 +1399,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
 
         {/* Natural-V.P.A.M. Editable <math-field> for COMP / STAT calc / TABLE f(X) */}
         {isMathEditorVisible && (
-          <div className="lcd-math-workspace">
+          <div className="lcd-math-workspace" hidden={showMemoryOverlay}>
             {mode === 'STAT' && (
               <div className="lcd-stat-toolbar">
                 <span>STAT Calc</span>
@@ -1157,6 +1430,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({ calc }) => {
                 }}
                 class={`casio-math-field${justEvaluated ? ' is-evaluated' : ''}`}
                 aria-label="Mathematical expression input"
+                math-virtual-keyboard-policy="manual"
                 virtualkeyboardpolicy="manual"
                 inputmode="none"
               />

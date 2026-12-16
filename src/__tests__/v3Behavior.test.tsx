@@ -123,7 +123,7 @@ describe('v3 Casio behavior, Ans math token, evaluated caret, history stepping, 
     expect(mathField).not.toHaveClass('is-evaluated');
   });
 
-  it('places caret at start on LEFT and end on RIGHT after evaluation', () => {
+  it('places caret at end on LEFT and start on RIGHT after evaluation', () => {
     const { result } = renderHook(() => useCalculator());
     const moveToStart = vi.fn();
     const moveToEnd = vi.fn();
@@ -145,8 +145,8 @@ describe('v3 Casio behavior, Ans math token, evaluated caret, history stepping, 
     act(() => {
       result.current.pressKey('LEFT');
     });
-    expect(moveToStart).toHaveBeenCalledTimes(1);
-    expect(moveToEnd).not.toHaveBeenCalled();
+    expect(moveToEnd).toHaveBeenCalledTimes(1);
+    expect(moveToStart).not.toHaveBeenCalled();
     expect(result.current.justEvaluated).toBe(false);
     expect(result.current.evalResult).toBeNull();
 
@@ -166,7 +166,7 @@ describe('v3 Casio behavior, Ans math token, evaluated caret, history stepping, 
     act(() => {
       result.current.pressKey('RIGHT');
     });
-    expect(moveToEnd).toHaveBeenCalledTimes(1);
+    expect(moveToStart).toHaveBeenCalledTimes(1);
     expect(result.current.justEvaluated).toBe(false);
     expect(result.current.evalResult).toBeNull();
   });

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ALL_KEY_SPECS,
   CasioKeyId,
@@ -9,6 +9,7 @@ import {
   SCI_ROW_1,
   SCI_ROW_2,
   SCI_ROW_3,
+  mapKeyboardEventToCasioKey,
 } from '../data/keypadLayout';
 import { MathKeyGlyph } from './MathKeyGlyph';
 
@@ -27,10 +28,10 @@ interface TooltipState {
   spec: CasioKeySpec;
 }
 
-function triggerHaptic(): void {
+function triggerHaptic(durationMs = 7): void {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(10);
+      navigator.vibrate(durationMs);
     }
   } catch {
     // Ignore on platforms without vibration support
@@ -48,8 +49,69 @@ export const Keypad: React.FC<KeypadProps> = ({
   poweredOff,
 }) => {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [pressedKeys, setPressedKeys] = useState<ReadonlySet<CasioKeyId>>(() => new Set());
+  const activePhysicalKeysRef = useRef<Map<string, CasioKeyId>>(new Map());
   const longPressTimerRef = useRef<number | null>(null);
   const longPressedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const syncPressedKeys = () => {
+      setPressedKeys(new Set(activePhysicalKeysRef.current.values()));
+    };
+
+    const clearPressedKeys = () => {
+      if (activePhysicalKeysRef.current.size === 0) return;
+      activePhysicalKeysRef.current.clear();
+      syncPressedKeys();
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mapped = mapKeyboardEventToCasioKey(e);
+      if (!mapped) return;
+      if (poweredOff && mapped !== 'ON') return;
+      const token = e.code || e.key;
+      if (e.repeat && activePhysicalKeysRef.current.get(token) === mapped) return;
+      activePhysicalKeysRef.current.set(token, mapped);
+      syncPressedKeys();
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const token = e.code || e.key;
+      let changed = activePhysicalKeysRef.current.delete(token);
+      if (!e.code) {
+        const mapped = mapKeyboardEventToCasioKey(e);
+        if (mapped) {
+          for (const [k, v] of activePhysicalKeysRef.current.entries()) {
+            if (v === mapped) {
+              activePhysicalKeysRef.current.delete(k);
+              changed = true;
+            }
+          }
+        }
+      }
+      if (changed) {
+        syncPressedKeys();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        clearPressedKeys();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    window.addEventListener('blur', clearPressedKeys);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+      window.removeEventListener('blur', clearPressedKeys);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      activePhysicalKeysRef.current.clear();
+    };
+  }, [poweredOff]);
 
   const clearTimer = () => {
     if (longPressTimerRef.current !== null) {
@@ -63,13 +125,23 @@ export const Keypad: React.FC<KeypadProps> = ({
     e.preventDefault();
   };
 
-  const handlePointerDown = (spec: CasioKeySpec) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>, spec: CasioKeySpec) => {
+    if (e.button === undefined || e.button <= 0) {
+      triggerHaptic(7);
+    }
     clearTimer();
     longPressedRef.current = false;
     longPressTimerRef.current = window.setTimeout(() => {
       longPressedRef.current = true;
+      triggerHaptic(5);
       setTooltip({ spec });
     }, 440);
+  };
+
+  const handleDpadPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button === undefined || e.button <= 0) {
+      triggerHaptic(7);
+    }
   };
 
   const handlePointerUpOrCancel = () => {
@@ -81,15 +153,19 @@ export const Keypad: React.FC<KeypadProps> = ({
       longPressedRef.current = false;
       return;
     }
-    triggerHaptic();
     setTooltip(null);
     onPress(spec.id);
   };
 
   const handleDpadClick = (dir: 'UP' | 'LEFT' | 'RIGHT' | 'DOWN') => {
-    triggerHaptic();
     onPress(dir);
   };
+
+  const isAnyDpadPressed =
+    pressedKeys.has('UP') ||
+    pressedKeys.has('LEFT') ||
+    pressedKeys.has('RIGHT') ||
+    pressedKeys.has('DOWN');
 
   const renderKey = (spec: CasioKeySpec, extraClass = '') => {
     const isModifierLit =
@@ -98,10 +174,20 @@ export const Keypad: React.FC<KeypadProps> = ({
       (spec.id === 'RCL' && (stoActive || rclActive));
     const varTargetLit = (stoActive || rclActive) && Boolean(spec.varLetter);
     const wakeReady = poweredOff && spec.id === 'ON';
+    const isKeyPressed = pressedKeys.has(spec.id);
+
+    const legendClass =
+      spec.shift && spec.alpha
+        ? 'legends-dual'
+        : spec.shift
+          ? 'legends-single-shift'
+          : spec.alpha
+            ? 'legends-single-alpha'
+            : '';
 
     return (
       <div key={spec.id} className={`key-cell ${extraClass}`}>
-        <div className="key-legends" aria-hidden="true">
+        <div className={`key-legends ${legendClass}`} aria-hidden="true">
           {spec.shift && (
             <span className="legend-shift">
               {spec.shiftGlyph ? <MathKeyGlyph name={spec.shiftGlyph} className="legend-glyph" /> : spec.shift}
@@ -113,9 +199,9 @@ export const Keypad: React.FC<KeypadProps> = ({
           type="button"
           data-key={spec.id}
           aria-label={spec.detail}
-          className={`casio-key variant-${spec.variant ?? 'default'} ${isModifierLit ? 'modifier-lit' : ''} ${varTargetLit ? 'var-target' : ''} ${wakeReady ? 'wake-ready' : ''}`}
+          className={`casio-key variant-${spec.variant ?? 'default'} ${isModifierLit ? 'modifier-lit' : ''} ${varTargetLit ? 'var-target' : ''} ${wakeReady ? 'wake-ready' : ''} ${isKeyPressed ? 'is-key-pressed' : ''}`}
           onMouseDown={handleMouseDown}
-          onPointerDown={() => handlePointerDown(spec)}
+          onPointerDown={(e) => handlePointerDown(e, spec)}
           onPointerUp={handlePointerUpOrCancel}
           onPointerLeave={handlePointerUpOrCancel}
           onPointerCancel={handlePointerUpOrCancel}
@@ -132,7 +218,7 @@ export const Keypad: React.FC<KeypadProps> = ({
 
   return (
     <div
-      className={`keypad-root ${compact ? 'is-compact' : ''} ${poweredOff ? 'is-sleeping' : ''}`}
+      className={`keypad-root ${compact ? 'is-compact' : ''} ${showHints ? 'show-hints' : ''} ${poweredOff ? 'is-sleeping' : ''}`}
       role="group"
       aria-label="Calculator Keypad"
     >
@@ -167,13 +253,17 @@ export const Keypad: React.FC<KeypadProps> = ({
         </div>
 
         {/* Authentic 4-way REPLAY D-Pad */}
-        <div className="replay-dpad" aria-label="REPLAY Navigation Pad">
+        <div
+          className={`replay-dpad ${isAnyDpadPressed ? 'is-dpad-pressed' : ''}`}
+          aria-label="REPLAY Navigation Pad"
+        >
           <button
             type="button"
             data-key="UP"
-            className="dpad-btn dpad-up"
+            className={`dpad-btn dpad-up ${pressedKeys.has('UP') ? 'is-key-pressed' : ''}`}
             aria-label="Cursor Up / History"
             onMouseDown={handleMouseDown}
+            onPointerDown={handleDpadPointerDown}
             onClick={() => handleDpadClick('UP')}
           >
             ▲
@@ -181,9 +271,10 @@ export const Keypad: React.FC<KeypadProps> = ({
           <button
             type="button"
             data-key="LEFT"
-            className="dpad-btn dpad-left"
+            className={`dpad-btn dpad-left ${pressedKeys.has('LEFT') ? 'is-key-pressed' : ''}`}
             aria-label="Cursor Left"
             onMouseDown={handleMouseDown}
+            onPointerDown={handleDpadPointerDown}
             onClick={() => handleDpadClick('LEFT')}
           >
             ◀
@@ -194,9 +285,10 @@ export const Keypad: React.FC<KeypadProps> = ({
           <button
             type="button"
             data-key="RIGHT"
-            className="dpad-btn dpad-right"
+            className={`dpad-btn dpad-right ${pressedKeys.has('RIGHT') ? 'is-key-pressed' : ''}`}
             aria-label="Cursor Right"
             onMouseDown={handleMouseDown}
+            onPointerDown={handleDpadPointerDown}
             onClick={() => handleDpadClick('RIGHT')}
           >
             ▶
@@ -204,9 +296,10 @@ export const Keypad: React.FC<KeypadProps> = ({
           <button
             type="button"
             data-key="DOWN"
-            className="dpad-btn dpad-down"
+            className={`dpad-btn dpad-down ${pressedKeys.has('DOWN') ? 'is-key-pressed' : ''}`}
             aria-label="Cursor Down"
             onMouseDown={handleMouseDown}
+            onPointerDown={handleDpadPointerDown}
             onClick={() => handleDpadClick('DOWN')}
           >
             ▼

@@ -76,7 +76,7 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
       expect(result.current.exprLatex, testCase.label).toContain(testCase.expectedSubstr);
     }
 
-    // 3. Pressing LEFT or RIGHT (Replay) returns caret to start or end of evaluated expr & clears stale result
+    // 3. Pressing LEFT or RIGHT (Replay) returns caret to end (LEFT) or start (RIGHT) of evaluated expr & clears stale result
     const moveToStart = vi.fn();
     const moveToEnd = vi.fn();
     const focus = vi.fn();
@@ -94,7 +94,8 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(result.current.exprLatex).toBe('2+3');
     expect(result.current.evalResult).toBeNull();
     expect(result.current.justEvaluated).toBe(false);
-    expect(moveToStart).toHaveBeenCalledTimes(1);
+    expect(moveToEnd).toHaveBeenCalledTimes(1);
+    expect(moveToStart).not.toHaveBeenCalled();
 
     // Clear bridge before re-evaluating next step so state remains self-contained
     result.current.editorRef.current = null;
@@ -111,7 +112,7 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(result.current.exprLatex).toBe('2+3');
     expect(result.current.evalResult).toBeNull();
     expect(result.current.justEvaluated).toBe(false);
-    expect(moveToEnd).toHaveBeenCalledTimes(1);
+    expect(moveToStart).toHaveBeenCalledTimes(1);
   });
 
   it('supports justEvaluated chaining and Replay in the full App UI', () => {
@@ -292,18 +293,19 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(document.documentElement.style.colorScheme).toBe('dark');
     expect(meta.getAttribute('content')).toBe(autoDarkColor);
 
-    // Skin switching across Aqua <-> Liquid (Obsidian removed)
+    // Skin switching across Liquid <-> Solid (Aqua renamed to Solid, Obsidian removed)
     const skinBtn = screen.getByRole('button', { name: /Skin:/i });
-    expect(skinBtn).toHaveTextContent('Aqua');
-    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
-
-    fireEvent.click(skinBtn);
     expect(skinBtn).toHaveTextContent('Liquid');
     expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
 
     fireEvent.click(skinBtn);
-    expect(skinBtn).toHaveTextContent('Aqua');
-    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).toBeInTheDocument();
+    expect(skinBtn).toHaveTextContent('Solid');
+    expect(container.querySelector('.app-viewport[data-skin="solid"]')).toBeInTheDocument();
+
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Liquid');
+    expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
+    expect(container.querySelector('.app-viewport[data-skin="aqua"]')).not.toBeInTheDocument();
     expect(container.querySelector('.app-viewport[data-skin="obsidian"]')).not.toBeInTheDocument();
   });
 });

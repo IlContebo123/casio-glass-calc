@@ -165,6 +165,7 @@ export const SCI_ROW_2: CasioKeySpec[] = [
   {
     id: 'NEG',
     primary: '(-)',
+    primaryGlyph: 'neg',
     alpha: 'A',
     hint: 'Negative / Var A',
     detail: 'Primary: Unary negative sign · ALPHA / STO: Variable A',
@@ -173,6 +174,7 @@ export const SCI_ROW_2: CasioKeySpec[] = [
   {
     id: 'DMS',
     primary: "° ' ''",
+    primaryGlyph: 'dms',
     alpha: 'B',
     hint: 'Deg·Min·Sec / B',
     detail: "Primary: Degrees-Minutes-Seconds ° ′ ″ · ALPHA / STO: Variable B",
@@ -281,22 +283,22 @@ export const MAIN_ROWS: CasioKeySpec[][] = [
     { id: '4', primary: '4', hint: '4', detail: 'Digit 4', variant: 'num' },
     { id: '5', primary: '5', hint: '5', detail: 'Digit 5', variant: 'num' },
     { id: '6', primary: '6', hint: '6', detail: 'Digit 6', variant: 'num' },
-    { id: 'MUL', primary: '×', shift: 'nPr', hint: 'Multiply / nPr', detail: 'Primary: Multiply × · SHIFT: Permutations nPr', variant: 'default' },
-    { id: 'DIV', primary: '÷', shift: 'nCr', hint: 'Divide / nCr', detail: 'Primary: Divide ÷ · SHIFT: Combinations nCr', variant: 'default' },
+    { id: 'MUL', primary: '×', primaryGlyph: 'mul', shift: 'nPr', hint: 'Multiply / nPr', detail: 'Primary: Multiply × · SHIFT: Permutations nPr', variant: 'default' },
+    { id: 'DIV', primary: '÷', primaryGlyph: 'div', shift: 'nCr', hint: 'Divide / nCr', detail: 'Primary: Divide ÷ · SHIFT: Combinations nCr', variant: 'default' },
   ],
   [
     { id: '1', primary: '1', shift: 'STAT', hint: '1 / STAT menu', detail: 'Digit 1 · SHIFT: STAT menu (Sum/Var/Reg/Distr) in STAT mode', variant: 'num' },
     { id: '2', primary: '2', hint: '2', detail: 'Digit 2', variant: 'num' },
     { id: '3', primary: '3', hint: '3', detail: 'Digit 3', variant: 'num' },
-    { id: 'ADD', primary: '+', shift: 'Pol', hint: 'Add / Polar', detail: 'Primary: Add + · SHIFT: Pol(x, y) rectangular → polar', variant: 'default' },
-    { id: 'SUB', primary: '−', shift: 'Rec', hint: 'Subtract / Rect', detail: 'Primary: Subtract − · SHIFT: Rec(r, θ) polar → rectangular', variant: 'default' },
+    { id: 'ADD', primary: '+', primaryGlyph: 'add', shift: 'Pol', hint: 'Add / Polar', detail: 'Primary: Add + · SHIFT: Pol(x, y) rectangular → polar', variant: 'default' },
+    { id: 'SUB', primary: '−', primaryGlyph: 'sub', shift: 'Rec', hint: 'Subtract / Rect', detail: 'Primary: Subtract − · SHIFT: Rec(r, θ) polar → rectangular', variant: 'default' },
   ],
   [
     { id: '0', primary: '0', shift: 'Rnd', hint: '0 / Round', detail: 'Digit 0 · SHIFT: Rnd() rounds to current display format', variant: 'num' },
-    { id: 'DOT', primary: '.', shift: 'Ran#', alpha: 'RanInt', hint: 'Decimal / Random', detail: 'Decimal point · SHIFT: Ran# [0,1) · ALPHA: RanInt#(a,b)', variant: 'num' },
+    { id: 'DOT', primary: '.', primaryGlyph: 'dot', shift: 'Ran#', alpha: 'RanInt', hint: 'Decimal / Random', detail: 'Decimal point · SHIFT: Ran# [0,1) · ALPHA: RanInt#(a,b)', variant: 'num' },
     { id: 'EXP10', primary: '×10ˣ', primaryGlyph: 'exp10', shift: 'π', alpha: 'e', hint: '×10ˣ / π / e', detail: 'Primary: Scientific ×10ˣ · SHIFT: π · ALPHA: Euler e', variant: 'num' },
     { id: 'ANS', primary: 'Ans', shift: 'DRG▸', hint: 'Last ans / DRG▸', detail: 'Primary: Last answer (Ans) · SHIFT (DRG▸): Angle unit override (° / r / g)', variant: 'ans' },
-    { id: 'EQ', primary: '=', shift: '≈', hint: 'Evaluate / ≈ Dec', detail: 'Primary: Evaluate expression · SHIFT (≈): Immediate decimal result', variant: 'equals' },
+    { id: 'EQ', primary: '=', primaryGlyph: 'eq', shift: '≈', hint: 'Evaluate / ≈ Dec', detail: 'Primary: Evaluate expression · SHIFT (≈): Immediate decimal result', variant: 'equals' },
   ],
 ];
 
@@ -318,3 +320,53 @@ export const ALL_KEY_SPECS: Record<string, CasioKeySpec> = Object.fromEntries(
     ...MAIN_ROWS.flat(),
   ].map((k) => [k.id, k]),
 );
+
+export function mapKeyboardEventToCasioKey(
+  e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey'>,
+): CasioKeyId | null {
+  if (e.ctrlKey || e.metaKey || e.altKey) return null;
+  if (/^[0-9]$/.test(e.key)) return e.key as CasioKeyId;
+  switch (e.key) {
+    case '.':
+      return 'DOT';
+    case '+':
+      return 'ADD';
+    case '-':
+    case '−':
+      return 'SUB';
+    case '*':
+    case '×':
+      return 'MUL';
+    case '/':
+    case '÷':
+      return 'DIV';
+    case 'Enter':
+    case '=':
+      return 'EQ';
+    case 'Backspace':
+    case 'Delete':
+      return 'DEL';
+    case 'Escape':
+      return 'AC';
+    case '(':
+    case '%':
+      return 'LPAREN';
+    case ')':
+    case ',':
+      return 'RPAREN';
+    case '^':
+      return 'POW';
+    case '!':
+      return 'INV';
+    case 'ArrowLeft':
+      return 'LEFT';
+    case 'ArrowRight':
+      return 'RIGHT';
+    case 'ArrowUp':
+      return 'UP';
+    case 'ArrowDown':
+      return 'DOWN';
+    default:
+      return null;
+  }
+}

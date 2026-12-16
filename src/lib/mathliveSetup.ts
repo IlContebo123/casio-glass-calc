@@ -25,6 +25,17 @@ export function ensureMathLiveConfigured(): void {
     MFE.keypressSound = null;
     MFE.plonkSound = null;
   }
+
+  const win = window as unknown as {
+    mathVirtualKeyboardPolicy?: string;
+    mathVirtualKeyboard?: { hide?: () => void };
+  };
+  win.mathVirtualKeyboardPolicy = 'manual';
+  try {
+    win.mathVirtualKeyboard?.hide?.();
+  } catch {
+    // ignore if virtual keyboard API is unavailable
+  }
 }
 
 export function renderLatexMarkupSafe(latex: string): string {

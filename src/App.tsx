@@ -9,14 +9,14 @@ import {
   usePwaUpdateReady,
 } from './lib/pwaUpdateStore';
 
-const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
-  aqua: { light: '#eaeef3', dark: '#14181e' },
+export const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
   liquid: { light: '#e4e7ec', dark: '#232a30' },
+  solid: { light: '#eaeef3', dark: '#14181e' },
 };
 
 const SKIN_LABELS: Record<GlassSkin, string> = {
-  aqua: 'Aqua',
   liquid: 'Liquid',
+  solid: 'Solid',
 };
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -118,7 +118,7 @@ export const App: React.FC = () => {
               className="top-pill skin-pill"
               onMouseDown={keepFocus}
               onClick={calc.cycleSkin}
-              title="Switch glass skin (Aqua / Liquid)"
+              title="Switch glass skin (Liquid / Solid)"
               aria-label={`Skin: ${SKIN_LABELS[calc.skin]}. Click to switch`}
             >
               {SKIN_LABELS[calc.skin]}

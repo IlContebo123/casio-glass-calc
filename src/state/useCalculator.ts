@@ -37,7 +37,7 @@ export interface MathFieldBridge {
 }
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
-export type GlassSkin = 'aqua' | 'liquid';
+export type GlassSkin = 'liquid' | 'solid';
 
 export type ActiveOverlay =
   | null
@@ -154,7 +154,7 @@ interface StoredPrefs {
 function loadPrefs(): StoredPrefs {
   const defaults: StoredPrefs = {
     themeMode: 'auto',
-    skin: 'aqua',
+    skin: 'liquid',
     showHints: false,
     copyMode: 'equation',
     compact: false,
@@ -173,7 +173,7 @@ function loadPrefs(): StoredPrefs {
           : p.theme === 'light'
             ? 'light'
             : 'auto';
-    const skin: GlassSkin = p.skin === 'liquid' || p.skin === 'frost' ? 'liquid' : 'aqua';
+    const skin: GlassSkin = p.skin === 'solid' || p.skin === 'aqua' ? 'solid' : 'liquid';
     return {
       themeMode,
       skin,
@@ -218,6 +218,7 @@ export function useCalculator() {
   const [hyp, setHyp] = useState<boolean>(false);
   const [stoPending, setStoPending] = useState<boolean>(false);
   const [rclPending, setRclPending] = useState<boolean>(false);
+  const [memoryOverlayOpen, setMemoryOverlayOpen] = useState<boolean>(false);
 
   const [overlay, setOverlay] = useState<ActiveOverlay>(null);
   const [errorState, setErrorState] = useState<CasioErrorState | null>(null);
@@ -760,6 +761,7 @@ export function useCalculator() {
   const selectCalcMode = useCallback((target: CalcMode) => {
     setMode(target);
     setOverlay(null);
+    setMemoryOverlayOpen(false);
     setErrorState(null);
     setPromptFlow(null);
     setEvalResult(null);
@@ -1024,6 +1026,22 @@ export function useCalculator() {
     [applyKeyLatex, insertIntoField, justEvaluated, overlay, selectCalcMode, showNotice, statState.type],
   );
 
+  const toggleMemoryOverlay = useCallback(() => {
+    if (stoPending || rclPending) {
+      setStoPending(false);
+      setRclPending(false);
+      setMemoryOverlayOpen(false);
+      return;
+    }
+    setMemoryOverlayOpen((o) => !o);
+  }, [rclPending, stoPending]);
+
+  const closeMemoryOverlay = useCallback(() => {
+    setMemoryOverlayOpen(false);
+    setStoPending(false);
+    setRclPending(false);
+  }, []);
+
   const handleStoreVariable = useCallback(
     (varName: VarName) => {
       try {
@@ -1046,6 +1064,7 @@ export function useCalculator() {
       } catch (err) {
         setErrorState(isCasioError(err) ? { kind: err.kind, detail: err.detail } : { kind: 'Math ERROR' });
       }
+      setMemoryOverlayOpen(false);
       clearModifiers();
     },
     [clearModifiers, evalResult, justEvaluated, lastEvalLatex, memory, readCurrentLatex, setup, showNotice],
@@ -1080,6 +1099,7 @@ export function useCalculator() {
         insertIntoField(varName);
       }
       showNotice(`${varName} = ${latexToPlainFallback(preview)}`);
+      setMemoryOverlayOpen(false);
       clearModifiers();
     },
     [clearModifiers, insertIntoField, justEvaluated, memory, readCurrentLatex, setFieldContent, setup, showNotice],
@@ -1088,6 +1108,7 @@ export function useCalculator() {
   const wakeUp = useCallback(() => {
     setPoweredOff(false);
     clearModifiers();
+    setMemoryOverlayOpen(false);
     setOverlay(null);
     setErrorState(null);
     setPromptFlow(null);
@@ -1129,6 +1150,7 @@ export function useCalculator() {
       }
       if (keyId === 'ON') {
         clearModifiers();
+        setMemoryOverlayOpen(false);
         setOverlay(null);
         setPromptFlow(null);
         setFieldContent('');
@@ -1137,6 +1159,7 @@ export function useCalculator() {
         return;
       }
       if (keyId === 'MODE') {
+        setMemoryOverlayOpen(false);
         if (shift) {
           setOverlay({ kind: 'SETUP', page: 1 });
         } else {
@@ -1149,6 +1172,7 @@ export function useCalculator() {
       if (keyId === 'AC') {
         if (shift) {
           clearModifiers();
+          setMemoryOverlayOpen(false);
           setOverlay(null);
           setPromptFlow(null);
           setErrorState(null);
@@ -1158,6 +1182,11 @@ export function useCalculator() {
             // Browser tab / Android ignores window.close(); enter sleep state cleanly
           }
           setPoweredOff(true);
+          return;
+        }
+        if (stoPending || rclPending || memoryOverlayOpen) {
+          clearModifiers();
+          setMemoryOverlayOpen(false);
           return;
         }
         clearModifiers();
@@ -1187,6 +1216,10 @@ export function useCalculator() {
         clearStaleResult();
         editorRef.current?.focus();
         return;
+      }
+
+      if (memoryOverlayOpen) {
+        setMemoryOverlayOpen(false);
       }
 
       // Overlay menu navigation
@@ -1467,10 +1500,10 @@ export function useCalculator() {
           }
         } else if (justEvaluated && keyId === 'LEFT') {
           clearStaleResult();
-          editorRef.current?.moveToStart?.();
+          editorRef.current?.moveToEnd?.();
         } else if (justEvaluated && keyId === 'RIGHT') {
           clearStaleResult();
-          editorRef.current?.moveToEnd?.();
+          editorRef.current?.moveToStart?.();
         } else {
           editorRef.current?.moveCursor?.(dirMap[keyId]);
         }
@@ -1492,11 +1525,12 @@ export function useCalculator() {
       }
 
       if (keyId === 'RCL') {
+        setMemoryOverlayOpen(false);
         if (shift) {
-          setStoPending(true);
+          setStoPending((prev) => !prev);
           setRclPending(false);
         } else {
-          setRclPending(true);
+          setRclPending((prev) => !prev);
           setStoPending(false);
         }
         setShift(false);
@@ -1755,6 +1789,7 @@ export function useCalculator() {
       lastEvalLatex,
       loadHistoryEntryAtIndex,
       memory,
+      memoryOverlayOpen,
       mode,
       overlay,
       performClear,
@@ -1798,7 +1833,7 @@ export function useCalculator() {
   }, []);
 
   const cycleSkin = useCallback(() => {
-    setSkin((s) => (s === 'aqua' ? 'liquid' : 'aqua'));
+    setSkin((s) => (s === 'liquid' ? 'solid' : 'liquid'));
   }, []);
 
   return {
@@ -1826,6 +1861,11 @@ export function useCalculator() {
     hyp,
     stoPending,
     rclPending,
+    memoryOverlayOpen,
+    toggleMemoryOverlay,
+    closeMemoryOverlay,
+    handleStoreVariable,
+    handleRecallVariable,
     overlay,
     setOverlay,
     errorState,
