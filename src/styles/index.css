@@ -3261,6 +3261,807 @@ body,
   color: var(--bg-solid);
 }
 
+/* ==========================================================================
+   Classic Casio fx-570ES PLUS Hardware Skin (Scoped to [data-skin='classic'])
+   ========================================================================== */
+[data-skin='classic'],
+.skin-classic {
+  --font-classic-status: 'Share Tech Mono', var(--font-mono);
+  --font-classic-dotmatrix: 'VT323', 'Share Tech Mono', var(--font-mono);
+
+  --shell-bg: linear-gradient(178deg, #535554 0%, #4b4d4c 38%, #454746 100%);
+  --shell-border: #262827;
+  --shell-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.2),
+    inset 2px 0 2px rgba(255, 255, 255, 0.06),
+    inset -2px 0 3px rgba(0, 0, 0, 0.28),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.45),
+    0 4px 0 #262827,
+    0 22px 44px -10px rgba(0, 0, 0, 0.52),
+    0 8px 18px -4px rgba(0, 0, 0, 0.34);
+  --shell-blur: none;
+
+  --lcd-bg: linear-gradient(178deg, #cedcce 0%, #d6e3d6 20%, #d8e5d7 72%, #cfddcf 100%);
+  --lcd-border: #0a0b0b;
+  --lcd-inner-shadow:
+    0 1.5px 0 rgba(255, 255, 255, 0.16),
+    0 -1px 1.5px rgba(0, 0, 0, 0.6),
+    0 0 0 1.5px #232524,
+    inset 0 3px 6px rgba(0, 0, 0, 0.3),
+    inset 0 1px 2px rgba(0, 0, 0, 0.38),
+    inset 2px 0 4px rgba(0, 0, 0, 0.16);
+  --lcd-ink: #231c26;
+  --lcd-muted: #505a50;
+
+  --text-primary: #f3f5f4;
+  --text-secondary: #c4c8c6;
+
+  --legend-shift: #f4d264;
+  --legend-alpha: #f97878;
+  --accent-cyan: #f4d264;
+  --accent-cyan-soft: rgba(244, 210, 100, 0.16);
+
+  --drawer-bg: rgba(54, 56, 55, 0.98);
+
+  --key-bg: linear-gradient(180deg, #252727 0%, #161818 46%, #0f1010 100%);
+  --key-num-bg: linear-gradient(180deg, #a1a4a3 0%, #929594 48%, #838685 100%);
+  --key-ans-bg: linear-gradient(180deg, #a1a4a3 0%, #929594 48%, #838685 100%);
+  --key-mode-bg: radial-gradient(120% 96% at 50% 22%, #b6b9b8 0%, #989b9a 52%, #7d807f 100%);
+  --key-shift-bg: radial-gradient(120% 96% at 50% 22%, #b6b9b8 0%, #989b9a 52%, #7d807f 100%);
+  --key-alpha-bg: radial-gradient(120% 96% at 50% 22%, #b6b9b8 0%, #989b9a 52%, #7d807f 100%);
+  --key-action-bg: linear-gradient(180deg, #9dd12b 0%, #8bc01e 50%, #78a915 100%);
+  --key-action-ink: #ffffff;
+  --key-equals-bg: linear-gradient(180deg, #a1a4a3 0%, #929594 48%, #838685 100%);
+  --key-equals-ink: #ffffff;
+
+  --key-dome-sheen: none;
+  --key-dome-opacity: 0;
+  --key-dome-active-opacity: 0;
+  --key-press-glow: transparent;
+
+  --key-border: #1e201f;
+  --key-outer-ring: transparent;
+  --key-highlight: inset 0 1px 0.6px rgba(255, 255, 255, 0.24);
+  --key-shadow:
+    0 2.2px 0 #141615,
+    0 3.5px 5px rgba(0, 0, 0, 0.45);
+  --key-flat-hover: rgba(68, 71, 70, 0.9);
+}
+
+[data-skin='classic'][data-theme='light'],
+.skin-classic.theme-light {
+  --bg-solid: #d6d8d5;
+  --bg-ambient:
+    linear-gradient(180deg, #d6d8d5 0px, #d6d8d5 8px, rgba(214, 216, 213, 0) 72px),
+    radial-gradient(ellipse at 50% 24%, #e2e4e1 0%, #d6d8d5 54%, #c6c9c5 100%);
+}
+
+[data-skin='classic'][data-theme='dark'],
+.skin-classic.theme-dark {
+  --bg-solid: #1b1d1c;
+  --bg-ambient:
+    linear-gradient(180deg, #1b1d1c 0px, #1b1d1c 8px, rgba(27, 29, 28, 0) 72px),
+    radial-gradient(ellipse at 50% 22%, #282b2a 0%, #1b1d1c 56%, #121413 100%);
+}
+
+/* Matte Graphite Plastic Chassis */
+[data-skin='classic'] .calc-shell {
+  border-width: 1.5px;
+  border-color: #626463 #2a2c2b #222423 #585a59;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Authentic CASIO + fx-570ES PLUS Brand Silkscreen */
+[data-skin='classic'] .brand-block {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+[data-skin='classic'] .brand-block::before {
+  content: 'CASIO';
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+[data-skin='classic'] .brand-title {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.05;
+  color: #dfe3e1;
+}
+
+/* Header Micro-Buttons */
+[data-skin='classic'] .top-pill {
+  background: linear-gradient(180deg, #3c3e3d 0%, #2e302f 100%);
+  border: 1px solid #1b1d1c;
+  color: #eef1ef;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1.5px 0 #181a19,
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-skin='classic'] .top-pill::before,
+[data-skin='classic'] .casio-key::before,
+[data-skin='classic'] .casio-key::after,
+[data-skin='classic'] .replay-dpad::before {
+  display: none;
+  content: none;
+}
+
+[data-skin='classic'] .top-pill:hover {
+  filter: brightness(1.09);
+}
+
+[data-skin='classic'] .top-pill:active {
+  transform: translateY(1.2px);
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, 0.42),
+    0 0.5px 0 #181a19;
+}
+
+[data-skin='classic'] .top-pill.active {
+  background: #252726;
+  border-color: #f4d264;
+  color: #f4d264;
+}
+
+[data-skin='classic'] .top-pill.danger {
+  color: #f97878;
+}
+
+/* Recessed Black Bezel & Retro Pale Olive-Green / Sage LCD */
+[data-skin='classic'] .lcd-shell {
+  padding: 7px 9px;
+  border: 7px solid #0a0b0b;
+  border-radius: 14px;
+  background: var(--lcd-bg);
+  box-shadow: var(--lcd-inner-shadow);
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-status-bar {
+  font-family: var(--font-classic-status);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: #231c26;
+  border-bottom: 1px solid rgba(35, 28, 38, 0.18);
+  padding-bottom: 4px;
+}
+
+[data-skin='classic'] .lcd-badge {
+  opacity: 0.16;
+  color: #231c26;
+  border-radius: 2px;
+  padding: 0.5px 2px;
+  line-height: 1.15;
+}
+
+[data-skin='classic'] .lcd-badge.active {
+  opacity: 1;
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-badge.badge-shift.active,
+[data-skin='classic'] .lcd-badge.badge-alpha.active,
+[data-skin='classic'] .lcd-badges-right > .lcd-mem-toggle + .lcd-badge.active {
+  background: #231c26;
+  color: #d6e3d6;
+  border-radius: 1.5px;
+  padding: 0.5px 3.5px;
+}
+
+[data-skin='classic'] .lcd-badge.mode-pill.active {
+  background: rgba(35, 28, 38, 0.09);
+  border: 1px solid rgba(35, 28, 38, 0.48);
+  color: #231c26;
+  border-radius: 2px;
+  padding: 0.5px 4px;
+}
+
+[data-skin='classic'] .lcd-mem-toggle {
+  font-family: var(--font-classic-status);
+  font-weight: 400;
+  border: 1px solid rgba(35, 28, 38, 0.4);
+  background: rgba(35, 28, 38, 0.05);
+  color: #231c26;
+  border-radius: 2px;
+}
+
+[data-skin='classic'] .lcd-mem-toggle:hover:not(:disabled) {
+  color: #231c26;
+  border-color: #231c26;
+  background: rgba(35, 28, 38, 0.12);
+}
+
+[data-skin='classic'] .lcd-mem-toggle.active {
+  background: #231c26;
+  border-color: #231c26;
+  color: #d6e3d6;
+}
+
+/* Keep MathLive KaTeX Fonts Razor-Sharp on Sage LCD */
+[data-skin='classic'] .casio-math-field {
+  color: #231c26;
+  --caret-color: #231c26;
+  --contains-highlight-color: #231c26;
+  --selection-background-color: rgba(35, 28, 38, 0.16);
+  --placeholder-color: rgba(35, 28, 38, 0.5);
+}
+
+[data-skin='classic'] .casio-math-field.is-evaluated,
+[data-skin='classic'] .lcd-input-wrap.is-evaluated .casio-math-field {
+  --caret-color: transparent;
+  --selection-background-color: transparent;
+}
+
+[data-skin='classic'] .lcd-result-line {
+  color: #231c26;
+}
+
+[data-skin='classic'] .approx-badge,
+[data-skin='classic'] .lcd-error-detail,
+[data-skin='classic'] .onenote-tag,
+[data-skin='classic'] .lcd-menu-item small,
+[data-skin='classic'] .lcd-scroll-table .row-idx,
+[data-skin='classic'] .lcd-solve-residual {
+  color: #465046;
+}
+
+/* Dot-Matrix VT323 Headers, Prompts, Notices & Sleep Screen */
+[data-skin='classic'] .lcd-menu-header,
+[data-skin='classic'] .lcd-prompt-header,
+[data-skin='classic'] .lcd-memory-header,
+[data-skin='classic'] .lcd-prompt-label,
+[data-skin='classic'] .lcd-table-prefix,
+[data-skin='classic'] .lcd-stat-toolbar,
+[data-skin='classic'] .eqn-label,
+[data-skin='classic'] .lcd-notice {
+  font-family: var(--font-classic-dotmatrix);
+  font-size: 0.96rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-error-title {
+  font-family: var(--font-classic-dotmatrix);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #231c26;
+}
+
+[data-skin='classic'] .sleep-brand {
+  font-family: var(--font-classic-dotmatrix);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: #2e2932;
+}
+
+[data-skin='classic'] .sleep-subtitle {
+  font-family: var(--font-classic-status);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #465046;
+}
+
+[data-skin='classic'] .sleep-hint {
+  font-family: var(--font-classic-dotmatrix);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #231c26;
+}
+
+/* Monochrome LCD Menus, Cells, Inputs & Softkey Action Bar */
+[data-skin='classic'] .lcd-menu-item,
+[data-skin='classic'] .lcd-mini-nav,
+[data-skin='classic'] .lcd-chip-btn,
+[data-skin='classic'] .lcd-memory-cell,
+[data-skin='classic'] .copy-math-btn,
+[data-skin='classic'] .action-pill {
+  font-family: var(--font-classic-status);
+  background: rgba(35, 28, 38, 0.07);
+  border: 1px solid rgba(35, 28, 38, 0.38);
+  border-radius: 3px;
+  color: #231c26;
+  box-shadow: none;
+}
+
+[data-skin='classic'] .lcd-menu-item:hover:not(:disabled),
+[data-skin='classic'] .lcd-mini-nav:hover:not(:disabled),
+[data-skin='classic'] .lcd-chip-btn:hover:not(:disabled),
+[data-skin='classic'] .lcd-memory-cell:hover:not(:disabled),
+[data-skin='classic'] .copy-math-btn:hover:not(:disabled),
+[data-skin='classic'] .action-pill:hover:not(:disabled) {
+  background: rgba(35, 28, 38, 0.14);
+  border-color: #231c26;
+}
+
+[data-skin='classic'] .lcd-menu-item.selected {
+  background: rgba(35, 28, 38, 0.18);
+  border: 1.5px solid #231c26;
+}
+
+[data-skin='classic'] .lcd-memory-cell {
+  font-weight: 400;
+}
+
+[data-skin='classic'] .lcd-memory-cell .mem-var-name {
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-memory-cell.is-nonzero {
+  background: rgba(35, 28, 38, 0.14);
+  border-color: rgba(35, 28, 38, 0.62);
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-prompt-expr,
+[data-skin='classic'] .lcd-eqn-item {
+  background: rgba(35, 28, 38, 0.08);
+  border-radius: 3px;
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-inline-input,
+[data-skin='classic'] .lcd-cell-input {
+  color-scheme: light;
+  font-family: var(--font-classic-status);
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(35, 28, 38, 0.45);
+  border-radius: 3px;
+  color: #231c26;
+}
+
+[data-skin='classic'] .lcd-inline-input.focused,
+[data-skin='classic'] .lcd-cell-input.focused {
+  border-color: #231c26;
+  box-shadow: inset 0 0 0 1px #231c26;
+}
+
+[data-skin='classic'] .lcd-scroll-table th,
+[data-skin='classic'] .lcd-scroll-table td {
+  border-bottom: 1px solid rgba(35, 28, 38, 0.2);
+}
+
+[data-skin='classic'] .table-cell-err {
+  color: #231c26;
+  text-decoration: underline;
+}
+
+[data-skin='classic'] .lcd-action-bar {
+  border-top: 1px solid rgba(35, 28, 38, 0.18);
+}
+
+[data-skin='classic'] .copy-math-btn {
+  background: rgba(35, 28, 38, 0.09);
+  border-color: rgba(35, 28, 38, 0.48);
+  font-weight: 700;
+}
+
+[data-skin='classic'] .sd-pill {
+  color: #231c26;
+  border-color: rgba(35, 28, 38, 0.54);
+  font-weight: 700;
+}
+
+[data-skin='classic'] .copy-toast {
+  background: #231c26;
+  color: #d6e3d6;
+  font-family: var(--font-classic-status);
+}
+
+/* Silkscreen Legends on Dark-Graphite Hardware Body */
+[data-skin='classic'] .legend-shift,
+[data-skin='classic'] .legend-alpha {
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.68);
+}
+
+/* Top Row Compact Metallic-Gray Pill/Round Keys (SHIFT, ALPHA, MODE, ON) */
+[data-skin='classic'] .key-cell:has([data-key='SHIFT']) .key-legends,
+[data-skin='classic'] .key-cell:has([data-key='ALPHA']) .key-legends,
+[data-skin='classic'] .key-cell:has([data-key='ON']) .key-legends {
+  justify-content: center;
+}
+
+[data-skin='classic'] .key-cell:has([data-key='SHIFT']) .key-legends::before {
+  content: 'SHIFT';
+  color: var(--legend-shift);
+  font-size: 0.6rem;
+  font-weight: 760;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.68);
+}
+
+[data-skin='classic'] .key-cell:has([data-key='ALPHA']) .key-legends::before {
+  content: 'ALPHA';
+  color: var(--legend-alpha);
+  font-size: 0.6rem;
+  font-weight: 760;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.68);
+}
+
+[data-skin='classic'] .key-cell:has([data-key='MODE']) .key-legends {
+  justify-content: center;
+  gap: 2.5px;
+  padding: 0;
+  overflow: visible;
+}
+
+[data-skin='classic'] .key-cell:has([data-key='MODE']) .key-legends::before {
+  content: 'MODE';
+  color: #f3f5f4;
+  font-size: 0.58rem;
+  font-weight: 740;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.68);
+}
+
+[data-skin='classic'] .key-cell:has([data-key='MODE']) .legend-shift.legend-word-light {
+  font-size: 0.58rem;
+  font-weight: 740;
+  letter-spacing: 0.01em;
+}
+
+[data-skin='classic'] .key-cell:has([data-key='ON']) .key-legends::before {
+  content: 'ON';
+  color: #f3f5f4;
+  font-size: 0.6rem;
+  font-weight: 760;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.68);
+}
+
+[data-skin='classic'] .control-deck .casio-key:is(.variant-shift, .variant-alpha, .variant-mode) {
+  width: 78%;
+  max-width: 48px;
+  min-height: 28px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 1.5px solid #202221;
+  background:
+    repeating-radial-gradient(
+      circle at 50% 48%,
+      rgba(255, 255, 255, 0.045) 0 1.2px,
+      rgba(0, 0, 0, 0.04) 1.2px 2.4px
+    ),
+    radial-gradient(120% 96% at 50% 22%, #b6b9b8 0%, #989b9a 52%, #7d807f 100%);
+  box-shadow:
+    inset 0 1.2px 0.6px rgba(255, 255, 255, 0.6),
+    inset 0 -1.8px 2px rgba(0, 0, 0, 0.34),
+    0 2.2px 0 #1a1c1b,
+    0 3.5px 5px rgba(0, 0, 0, 0.42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-skin='classic'] .control-deck .casio-key:is(.variant-shift, .variant-alpha, .variant-mode) .key-primary {
+  font-size: 0;
+  line-height: 0;
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+[data-skin='classic'] .keypad-root.show-hints .control-deck .casio-key:is(.variant-shift, .variant-alpha, .variant-mode) {
+  width: 100%;
+  max-width: none;
+  padding: 2px 4px;
+}
+
+[data-skin='classic'] .control-deck .casio-key:is(.variant-shift, .variant-alpha, .variant-mode) .key-hint-overlay {
+  color: #161817;
+  font-weight: 760;
+}
+
+/* Sculpted Matte-Gray 4-Way REPLAY Navigation Pad */
+[data-skin='classic'] .replay-dpad {
+  background: radial-gradient(circle at 50% 45%, #383a39 0%, #3d3f3e 72%, #343635 100%);
+  border: 1.5px solid #252726;
+  border-radius: 34px;
+  gap: 2px;
+  padding: 5px;
+  box-shadow:
+    inset 0 2.5px 5px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-skin='classic'] .dpad-btn {
+  background: linear-gradient(180deg, #a8abab 0%, #929594 54%, #7f8281 100%);
+  border: 1.25px solid #1e201f;
+  color: #202221;
+  font-size: 0.68rem;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.28),
+    0 2px 0 #191b1a,
+    0 2.5px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+[data-skin='classic'] .dpad-up {
+  border-radius: 12px 12px 6px 6px;
+}
+
+[data-skin='classic'] .dpad-down {
+  border-radius: 6px 6px 12px 12px;
+}
+
+[data-skin='classic'] .dpad-left {
+  border-radius: 12px 6px 6px 12px;
+}
+
+[data-skin='classic'] .dpad-right {
+  border-radius: 6px 12px 12px 6px;
+}
+
+[data-skin='classic'] .dpad-btn:hover {
+  filter: brightness(1.06);
+}
+
+[data-skin='classic'] .dpad-btn:is(:active, .is-key-pressed) {
+  transform: translateY(1.3px) scale(0.96);
+  background: linear-gradient(180deg, #8e9190 0%, #7d807f 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.36),
+    0 0.5px 0 #191b1a;
+}
+
+[data-skin='classic'] .dpad-center {
+  color: rgba(226, 230, 228, 0.68);
+  font-size: 0.43rem;
+  font-weight: 760;
+  letter-spacing: 0.05em;
+}
+
+/* Matte Charcoal-Black Scientific Function Keys (CALC through M+) */
+[data-skin='classic'] :is(.sci-grid .casio-key, .control-deck .casio-key.variant-default) {
+  background: linear-gradient(180deg, #252727 0%, #161818 46%, #0f1010 100%);
+  color: #f7f9f8;
+  border: 1px solid #070808;
+  border-radius: 10px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.65),
+    0 2.2px 0 #070808,
+    0 3.5px 5px rgba(0, 0, 0, 0.48);
+}
+
+/* Lower Keypad Slate-Gray Keys (0-9, ., x10^x, Ans, =, +, -, x, /) */
+[data-skin='classic'] .main-grid .casio-key:not(.variant-action) {
+  min-height: 45px;
+  border-radius: 9px 9px 13px 13px;
+  background: linear-gradient(180deg, #a1a4a3 0%, #929594 48%, #838685 100%);
+  color: #ffffff;
+  border: 1px solid #252726;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 1.3px 0.7px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 2.5px rgba(0, 0, 0, 0.24),
+    0 2.6px 0 #232524,
+    0 4.5px 7px rgba(0, 0, 0, 0.42);
+}
+
+[data-skin='classic'] .main-grid .casio-key:not(.variant-action) .key-primary {
+  text-shadow: 0 1px 1.2px rgba(0, 0, 0, 0.24);
+}
+
+[data-skin='classic'] .main-grid .casio-key.variant-num .key-primary,
+[data-skin='classic'] .main-grid .casio-key.variant-equals .key-primary {
+  font-size: 1.74rem;
+  font-weight: 550;
+}
+
+[data-skin='classic'] .main-grid .casio-key.variant-ans .key-primary {
+  font-size: 1.24rem;
+  font-weight: 680;
+}
+
+[data-skin='classic'] .main-grid .casio-key:not(.variant-action) .key-hint-overlay {
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 1.2px rgba(0, 0, 0, 0.55);
+}
+
+/* Signature Lime-Green DEL & AC Keys */
+[data-skin='classic'] .main-grid .casio-key.variant-action {
+  min-height: 45px;
+  border-radius: 9px 9px 13px 13px;
+  background: linear-gradient(180deg, #9dd12b 0%, #8bc01e 50%, #78a915 100%);
+  color: #ffffff;
+  border: 1px solid #242b17;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 1.3px 0.7px rgba(244, 255, 204, 0.62),
+    inset 0 -2px 2.5px rgba(40, 64, 6, 0.36),
+    0 2.6px 0 #283315,
+    0 4.5px 7px rgba(0, 0, 0, 0.42);
+}
+
+[data-skin='classic'] .main-grid .casio-key.variant-action .key-primary {
+  font-size: 1.24rem;
+  font-weight: 760;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 1.4px rgba(34, 54, 6, 0.4);
+}
+
+/* Tactile Physical Key Press-Down Travel & Active Modifier States */
+[data-skin='classic'] .casio-key {
+  transition:
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.1s ease,
+    filter 0.12s ease;
+}
+
+[data-skin='classic'] .casio-key:hover {
+  filter: brightness(1.06);
+}
+
+[data-skin='classic'] .casio-key:is(:active, .is-key-pressed) {
+  transform: translateY(1.8px);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+[data-skin='classic'] .control-deck .casio-key:is(.variant-shift, .variant-alpha, .variant-mode):is(:active, .is-key-pressed) {
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(0, 0, 0, 0.38),
+    0 0.6px 0 #1a1c1b;
+}
+
+[data-skin='classic'] :is(.sci-grid .casio-key, .control-deck .casio-key.variant-default):is(:active, .is-key-pressed) {
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(0, 0, 0, 0.75),
+    0 0.6px 0 #070808;
+}
+
+[data-skin='classic'] .main-grid .casio-key:not(.variant-action):is(:active, .is-key-pressed) {
+  box-shadow:
+    inset 0 1.5px 2.8px rgba(0, 0, 0, 0.34),
+    0 0.6px 0 #232524;
+}
+
+[data-skin='classic'] .main-grid .casio-key.variant-action:is(:active, .is-key-pressed) {
+  box-shadow:
+    inset 0 1.5px 2.8px rgba(34, 54, 6, 0.42),
+    0 0.6px 0 #283315;
+}
+
+[data-skin='classic'] .casio-key.modifier-lit {
+  border-color: #f4d264;
+  box-shadow:
+    0 0 0 1.5px #f4d264,
+    0 0 8px rgba(244, 210, 100, 0.35),
+    0 2px 0 #070808;
+}
+
+[data-skin='classic'] .casio-key.variant-shift.modifier-lit {
+  border-color: #f4d264;
+  box-shadow:
+    0 0 0 1.5px #f4d264,
+    0 0 10px rgba(244, 210, 100, 0.45),
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.6),
+    0 2px 0 #1a1c1b;
+}
+
+[data-skin='classic'] .casio-key.variant-alpha.modifier-lit {
+  border-color: #f97878;
+  box-shadow:
+    0 0 0 1.5px #f97878,
+    0 0 10px rgba(249, 120, 120, 0.45),
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.6),
+    0 2px 0 #1a1c1b;
+}
+
+[data-skin='classic'] .casio-key.var-target {
+  border-color: #f97878;
+  box-shadow:
+    0 0 0 1.25px rgba(249, 120, 120, 0.78),
+    0 2px 0 #070808;
+}
+
+[data-skin='classic'] .casio-key.wake-ready {
+  border-color: #9dd12b;
+  box-shadow:
+    0 0 0 2px rgba(157, 209, 43, 0.55),
+    0 2px 0 #1a1c1b;
+}
+
+/* Tooltips, History Drawer & PWA Toast */
+[data-skin='classic'] .key-longpress-tooltip,
+[data-skin='classic'] .pwa-update-toast {
+  background: #2f3130;
+  border: 1.5px solid #1a1c1b;
+  color: #f3f5f4;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-skin='classic'] .pwa-toast-btn {
+  background: #8bc01e;
+  color: #161817;
+}
+
+[data-skin='classic'] .history-drawer {
+  background: #383a39;
+  border: 1.5px solid #1e201f;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-skin='classic'] .history-card {
+  background: linear-gradient(178deg, #cedcce 0%, #d6e3d6 100%);
+  border: 2px solid #0e100f;
+  border-radius: 10px;
+  color: #231c26;
+}
+
+[data-skin='classic'] .history-mode-tag {
+  font-family: var(--font-classic-status);
+  color: #231c26;
+  background: rgba(35, 28, 38, 0.1);
+  border: 1px solid rgba(35, 28, 38, 0.35);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
+[data-skin='classic'] .history-copy-btn {
+  font-family: var(--font-classic-status);
+  background: rgba(35, 28, 38, 0.08);
+  border-color: rgba(35, 28, 38, 0.42);
+  color: #231c26;
+}
+
+[data-skin='classic'] .history-row-btn {
+  color: #231c26;
+}
+
+[data-skin='classic'] .history-eq {
+  color: #465046;
+}
+
+[data-skin='classic'] .key-cell:has([data-key='DOT']) .key-legends.legends-dual {
+  font-size: 0.62rem;
+  letter-spacing: -0.02em;
+  gap: 2px;
+  padding: 0 1px;
+}
+
+[data-skin='classic'] .calc-shell.is-compact .key-cell:has([data-key='MODE']) .key-legends {
+  gap: 2px;
+}
+
+[data-skin='classic'] .calc-shell.is-compact .key-cell:has([data-key='MODE']) .key-legends::before,
+[data-skin='classic'] .calc-shell.is-compact .key-cell:has([data-key='MODE']) .legend-shift.legend-word-light {
+  font-size: 0.5rem;
+}
+
+[data-skin='classic'] .calc-shell.is-compact .key-cell:has([data-key='DOT']) .key-legends.legends-dual {
+  font-size: 0.54rem;
+  letter-spacing: -0.03em;
+  gap: 1.5px;
+}
+
 /* Narrow 320px-390px Surface Split-Screen & Compact Phones */
 @media (max-width: 390px) {
   .calc-shell {
@@ -3347,4 +4148,60 @@ body,
   .control-deck .key-primary {
     font-size: 0.68rem;
   }
+
+  [data-skin='classic'] .brand-block::before {
+    font-size: 0.56rem;
+  }
+
+  [data-skin='classic'] .brand-title {
+    font-size: 0.6rem;
+  }
+
+  [data-skin='classic'] .lcd-shell {
+    padding: 6px 8px;
+    border-width: 5px;
+    border-radius: 12px;
+  }
+
+  [data-skin='classic'] .replay-dpad {
+    padding: 4px;
+  }
+
+  [data-skin='classic'] .control-deck .casio-key:is(.variant-shift, .variant-alpha, .variant-mode) {
+    width: 82%;
+    max-width: 40px;
+    min-height: 25px;
+  }
+
+  [data-skin='classic'] .key-cell:has([data-key='SHIFT']) .key-legends::before,
+  [data-skin='classic'] .key-cell:has([data-key='ALPHA']) .key-legends::before,
+  [data-skin='classic'] .key-cell:has([data-key='ON']) .key-legends::before {
+    font-size: 0.52rem;
+  }
+
+  [data-skin='classic'] .key-cell:has([data-key='MODE']) .key-legends {
+    gap: 2px;
+  }
+
+  [data-skin='classic'] .key-cell:has([data-key='MODE']) .key-legends::before,
+  [data-skin='classic'] .key-cell:has([data-key='MODE']) .legend-shift.legend-word-light {
+    font-size: 0.48rem;
+  }
+
+  [data-skin='classic'] .key-cell:has([data-key='DOT']) .key-legends.legends-dual {
+    font-size: 0.5rem;
+    letter-spacing: -0.03em;
+    gap: 1.5px;
+  }
+
+  [data-skin='classic'] .main-grid .casio-key.variant-num .key-primary,
+  [data-skin='classic'] .main-grid .casio-key.variant-equals .key-primary {
+    font-size: 1.54rem;
+  }
+
+  [data-skin='classic'] .main-grid .casio-key.variant-ans .key-primary,
+  [data-skin='classic'] .main-grid .casio-key.variant-action .key-primary {
+    font-size: 1.12rem;
+  }
 }
+

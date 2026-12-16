@@ -12,11 +12,13 @@ import {
 export const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
   liquid: { light: '#e4e7ec', dark: '#232a30' },
   solid: { light: '#eaeef3', dark: '#14181e' },
+  classic: { light: '#d6d8d5', dark: '#1b1d1c' },
 };
 
 const SKIN_LABELS: Record<GlassSkin, string> = {
   liquid: 'Liquid',
   solid: 'Solid',
+  classic: 'Classic',
 };
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -118,7 +120,7 @@ export const App: React.FC = () => {
               className="top-pill skin-pill"
               onMouseDown={keepFocus}
               onClick={calc.cycleSkin}
-              title="Switch glass skin (Liquid / Solid)"
+              title="Switch skin (Liquid / Solid / Classic)"
               aria-label={`Skin: ${SKIN_LABELS[calc.skin]}. Click to switch`}
             >
               {SKIN_LABELS[calc.skin]}

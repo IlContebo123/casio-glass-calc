@@ -90,6 +90,59 @@ describe('v4 Polish: Solid skin, big keycaps, RCL/STO toggle & memory overlay, w
     expect(remounted.container.querySelector('.app-viewport[data-skin="solid"]')).toBeInTheDocument();
   });
 
+  it('cycles Liquid -> Solid -> Classic -> Liquid, sets Classic theme-color in Light/Dark, and persists Classic across remounts', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const { container, unmount } = render(<App />);
+    const meta = document.querySelector('meta[name="theme-color"]')!;
+    const skinBtn = screen.getByRole('button', { name: /Skin:/i });
+    const themeBtn = screen.getByRole('button', { name: /Theme mode:/i });
+
+    // Liquid -> Solid -> Classic
+    expect(skinBtn).toHaveTextContent('Liquid');
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Solid');
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Classic');
+
+    expect(document.documentElement.dataset.skin).toBe('classic');
+    expect(container.querySelector('.app-viewport.skin-classic[data-skin="classic"][data-theme="light"]')).toBeInTheDocument();
+    expect(meta.getAttribute('content')).toBe('#d6d8d5');
+
+    // Classic Light -> Classic Dark (Auto -> Light -> Dark)
+    fireEvent.click(themeBtn);
+    expect(meta.getAttribute('content')).toBe('#d6d8d5');
+    fireEvent.click(themeBtn);
+    expect(container.querySelector('.app-viewport.skin-classic[data-skin="classic"][data-theme="dark"]')).toBeInTheDocument();
+    expect(meta.getAttribute('content')).toBe('#1b1d1c');
+
+    // Classic -> Liquid wraps cleanly back to default
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Liquid');
+    expect(document.documentElement.dataset.skin).toBe('liquid');
+    expect(meta.getAttribute('content')).toBe('#232a30');
+
+    // Switch back to Classic and verify persistence across remount
+    fireEvent.click(skinBtn);
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Classic');
+    unmount();
+
+    const remounted = render(<App />);
+    expect(screen.getByRole('button', { name: /Skin:/i })).toHaveTextContent('Classic');
+    expect(remounted.container.querySelector('.app-viewport.skin-classic[data-skin="classic"][data-theme="dark"]')).toBeInTheDocument();
+    expect(document.querySelector('meta[name="theme-color"]')!.getAttribute('content')).toBe('#1b1d1c');
+  });
+
   it('toggles RCL and STO (SHIFT+RCL) off cleanly on second press and displays single-glance LCD Memory Overlay', () => {
     const { result } = renderHook(() => useCalculator());
 

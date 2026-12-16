@@ -293,7 +293,7 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     expect(document.documentElement.style.colorScheme).toBe('dark');
     expect(meta.getAttribute('content')).toBe(autoDarkColor);
 
-    // Skin switching across Liquid <-> Solid (Aqua renamed to Solid, Obsidian removed)
+    // Skin switching across Liquid -> Solid -> Classic -> Liquid (Aqua renamed to Solid, Obsidian removed)
     const skinBtn = screen.getByRole('button', { name: /Skin:/i });
     expect(skinBtn).toHaveTextContent('Liquid');
     expect(container.querySelector('.app-viewport[data-skin="liquid"]')).toBeInTheDocument();
@@ -301,6 +301,10 @@ describe('v2 Casio behavior, focus, DRG, power-off sleep, and glass UI', () => {
     fireEvent.click(skinBtn);
     expect(skinBtn).toHaveTextContent('Solid');
     expect(container.querySelector('.app-viewport[data-skin="solid"]')).toBeInTheDocument();
+
+    fireEvent.click(skinBtn);
+    expect(skinBtn).toHaveTextContent('Classic');
+    expect(container.querySelector('.app-viewport[data-skin="classic"]')).toBeInTheDocument();
 
     fireEvent.click(skinBtn);
     expect(skinBtn).toHaveTextContent('Liquid');

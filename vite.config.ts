@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon-v4.svg', 'icons/*.png', 'mathlive-fonts/*'],
+      includeAssets: ['favicon-v4.svg', 'icons/*.png', 'mathlive-fonts/*', 'fonts/*.woff2'],
       manifest: {
         name: 'Scientific Calculator',
         short_name: 'Scientific Calculator',
