@@ -10,7 +10,7 @@ import {
 } from './lib/pwaUpdateStore';
 
 const THEME_COLORS: Record<GlassSkin, Record<'light' | 'dark', string>> = {
-  aqua: { light: '#dcebf7', dark: '#061326' },
+  aqua: { light: '#eaeef3', dark: '#14181e' },
   liquid: { light: '#e4e7ec', dark: '#232a30' },
 };
 
