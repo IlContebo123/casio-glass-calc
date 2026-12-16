@@ -185,15 +185,22 @@ export const Keypad: React.FC<KeypadProps> = ({
             ? 'legends-single-alpha'
             : '';
 
+    const isLightShiftWord =
+      spec.id === 'MODE' || spec.id === 'CALC' || spec.id === 'RCL';
+
     return (
       <div key={spec.id} className={`key-cell ${extraClass}`}>
         <div className={`key-legends ${legendClass}`} aria-hidden="true">
           {spec.shift && (
-            <span className="legend-shift">
+            <span className={`legend-shift ${isLightShiftWord ? 'legend-word-light' : ''}`}>
               {spec.shiftGlyph ? <MathKeyGlyph name={spec.shiftGlyph} className="legend-glyph" /> : spec.shift}
             </span>
           )}
-          {spec.alpha && <span className="legend-alpha">{spec.alpha}</span>}
+          {spec.alpha && (
+            <span className="legend-alpha">
+              {spec.alphaGlyph ? <MathKeyGlyph name={spec.alphaGlyph} className="legend-glyph" /> : spec.alpha}
+            </span>
+          )}
         </div>
         <button
           type="button"

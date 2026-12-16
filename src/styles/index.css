@@ -1515,8 +1515,8 @@ body,
   border: none;
   background: transparent;
   color: var(--text-primary);
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 650;
   cursor: pointer;
   border-radius: 11px;
   display: flex;
@@ -1540,8 +1540,8 @@ body,
   position: relative;
   z-index: 1;
   grid-area: center;
-  font-size: 0.5rem;
-  font-weight: 800;
+  font-size: 0.46rem;
+  font-weight: 760;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
 }
@@ -1606,6 +1606,12 @@ body,
   text-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.55);
 }
 
+.legend-shift.legend-word-light {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .legend-alpha {
   color: var(--legend-alpha);
   flex-shrink: 0;
@@ -1627,9 +1633,9 @@ body,
 }
 
 .math-glyph.primary-glyph {
-  height: 22px;
+  height: 17px;
   width: auto;
-  max-width: 92%;
+  max-width: 88%;
 }
 
 .main-grid .math-glyph.primary-glyph {
@@ -1802,20 +1808,21 @@ body,
 }
 
 .sci-grid .key-primary {
-  font-size: 1.04rem;
-  font-weight: 660;
+  font-size: 0.82rem;
+  font-weight: 580;
   line-height: 1;
 }
 
 .sci-grid [data-key='LPAREN'] .key-primary,
 .sci-grid [data-key='RPAREN'] .key-primary {
-  font-size: 1.16rem;
+  font-size: 0.92rem;
+  font-weight: 560;
 }
 
 .control-deck .key-primary {
-  font-size: 0.88rem;
-  font-weight: 720;
-  letter-spacing: 0.015em;
+  font-size: 0.75rem;
+  font-weight: 620;
+  letter-spacing: 0.02em;
   line-height: 1;
 }
 
@@ -1830,15 +1837,15 @@ body,
 }
 
 .keypad-root.show-hints .sci-grid .key-primary {
-  font-size: 0.88rem;
+  font-size: 0.76rem;
 }
 
 .keypad-root.show-hints .control-deck .key-primary {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
 }
 
 .keypad-root.show-hints .math-glyph.primary-glyph {
-  height: 18px;
+  height: 15px;
 }
 
 .keypad-root.show-hints .main-grid .math-glyph.primary-glyph {
@@ -2526,6 +2533,10 @@ body,
   font-weight: 660;
 }
 
+[data-skin='solid'] .legend-shift.legend-word-light {
+  font-weight: 540;
+}
+
 [data-skin='solid'] .key-primary {
   font-weight: 560;
   letter-spacing: -0.01em;
@@ -2537,12 +2548,12 @@ body,
 }
 
 [data-skin='solid'] .sci-grid .key-primary {
-  font-weight: 570;
+  font-weight: 510;
 }
 
 [data-skin='solid'] .control-deck .key-primary {
-  font-weight: 620;
-  letter-spacing: 0.015em;
+  font-weight: 550;
+  letter-spacing: 0.02em;
 }
 
 [data-skin='solid'] .casio-key.variant-action .key-primary,
@@ -3280,12 +3291,16 @@ body,
     font-size: 0.62rem;
   }
 
+  .legend-shift.legend-word-light {
+    font-size: 0.58rem;
+  }
+
   .math-glyph.legend-glyph {
     height: 13.5px;
   }
 
   .math-glyph.primary-glyph {
-    height: 19.5px;
+    height: 15.5px;
   }
 
   .main-grid .math-glyph.primary-glyph {
@@ -3303,15 +3318,15 @@ body,
   }
 
   .sci-grid .key-primary {
-    font-size: 0.92rem;
+    font-size: 0.74rem;
   }
 
   .sci-grid [data-key='LPAREN'] .key-primary,
   .sci-grid [data-key='RPAREN'] .key-primary {
-    font-size: 1.04rem;
+    font-size: 0.84rem;
   }
 
   .control-deck .key-primary {
-    font-size: 0.78rem;
+    font-size: 0.68rem;
   }
 }

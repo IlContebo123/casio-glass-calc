@@ -59,6 +59,7 @@ export interface CasioKeySpec {
   shift?: string;
   shiftGlyph?: MathGlyphName;
   alpha?: string;
+  alphaGlyph?: MathGlyphName;
   hint: string;
   detail: string;
   variant?: 'default' | 'num' | 'action' | 'shift' | 'alpha' | 'mode' | 'equals' | 'ans';
@@ -71,6 +72,7 @@ export const FLANK_LEFT_KEYS: CasioKeySpec[] = [
     primary: 'CALC',
     shift: 'SOLVE',
     alpha: '=',
+    alphaGlyph: 'alphaEq',
     hint: 'Plug in values',
     detail: 'Primary: Prompt for variables in expression · SHIFT: Numerical root solver (SOLVE) · ALPHA: Insert =',
   },
@@ -81,6 +83,7 @@ export const FLANK_LEFT_KEYS: CasioKeySpec[] = [
     shift: 'd/dx',
     shiftGlyph: 'derivative',
     alpha: ':',
+    alphaGlyph: 'alphaColon',
     hint: 'Definite ∫ / d/dx',
     detail: 'Primary: Definite integral ∫ₐᵇ f(X) dX · SHIFT: Numerical derivative d/dX at X',
   },
@@ -92,6 +95,7 @@ export const FLANK_RIGHT_KEYS: CasioKeySpec[] = [
     primary: 'x⁻¹',
     primaryGlyph: 'inv',
     shift: 'x!',
+    shiftGlyph: 'fact',
     hint: 'Reciprocal / n!',
     detail: 'Primary: Reciprocal (x⁻¹) · SHIFT: Factorial (x!)',
   },
@@ -230,6 +234,7 @@ export const SCI_ROW_3: CasioKeySpec[] = [
     id: 'ENG',
     primary: 'ENG',
     shift: '←',
+    shiftGlyph: 'engLeft',
     hint: 'Eng notation ×10³ᵏ',
     detail: 'Primary: Shift exponent right by 10³ · SHIFT (←): Shift exponent left by 10³',
   },
@@ -244,6 +249,7 @@ export const SCI_ROW_3: CasioKeySpec[] = [
     id: 'RPAREN',
     primary: ')',
     shift: ',',
+    shiftGlyph: 'comma',
     alpha: 'X',
     hint: 'Close / Comma / X',
     detail: 'Primary: Close ) · SHIFT: Comma , (Pol/Rec/RanInt) · ALPHA / STO: Variable X',
@@ -263,7 +269,9 @@ export const SCI_ROW_3: CasioKeySpec[] = [
   {
     id: 'MPLUS',
     primary: 'M+',
+    primaryGlyph: 'mPlus',
     shift: 'M-',
+    shiftGlyph: 'mMinus',
     alpha: 'M',
     hint: 'Add to M / Var M',
     detail: 'Primary: Add value to independent memory M · SHIFT: Subtract from M · ALPHA / STO: Variable M',

@@ -400,4 +400,34 @@ describe('v4 Polish: Solid skin, big keycaps, RCL/STO toggle & memory overlay, w
     expect(dpadLeft).not.toHaveClass('is-key-pressed');
     expect(replayPad).not.toHaveClass('is-dpad-pressed');
   });
+
+  it('renders math-styled SVG glyphs on INTEGRAL, DMS, INV, MPLUS, ENG, RPAREN, CALC and softens SETUP/SOLVE/STO legends', () => {
+    const { container } = render(<App />);
+
+    const cell = (key: string) => container.querySelector(`[data-key="${key}"]`)!.parentElement!;
+
+    // Non-overlapping derivative & widened integral SVGs + alpha ':' SVG
+    expect(cell('INTEGRAL').querySelector('.key-primary svg.primary-glyph')?.getAttribute('viewBox')).toBe('0 0 35 18');
+    expect(cell('INTEGRAL').querySelector('.legend-shift svg.legend-glyph')?.getAttribute('viewBox')).toBe('0 0 38 17');
+    expect(cell('INTEGRAL').querySelector('.legend-alpha svg.legend-glyph')).toBeInTheDocument();
+
+    // Evenly spaced DMS ring + 3 prime commas
+    const dmsSvg = cell('DMS').querySelector('.key-primary svg.primary-glyph')!;
+    expect(dmsSvg.querySelectorAll('circle')).toHaveLength(1);
+    expect(dmsSvg.querySelectorAll('path')).toHaveLength(3);
+
+    // Math-style SVG legends & M+ primary
+    expect(cell('INV').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('MPLUS').querySelector('.key-primary svg.primary-glyph')).toBeInTheDocument();
+    expect(cell('MPLUS').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('ENG').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('RPAREN').querySelector('.legend-shift svg.legend-glyph')).toBeInTheDocument();
+    expect(cell('CALC').querySelector('.legend-alpha svg.legend-glyph')).toBeInTheDocument();
+
+    // Lighter SETUP / SOLVE / STO word legends
+    expect(cell('MODE').querySelector('.legend-shift')).toHaveClass('legend-word-light');
+    expect(cell('CALC').querySelector('.legend-shift')).toHaveClass('legend-word-light');
+    expect(cell('RCL').querySelector('.legend-shift')).toHaveClass('legend-word-light');
+    expect(cell('9').querySelector('.legend-shift')).not.toHaveClass('legend-word-light');
+  });
 });
